@@ -51,11 +51,13 @@ html,body{margin:0;height:100%;background:#1A1918;overflow:hidden}
 #t{position:absolute;left:14px;top:10px;right:2px;bottom:6px}
 .xterm-viewport::-webkit-scrollbar{width:9px}
 .xterm-viewport::-webkit-scrollbar-thumb{background:#4a4743;border-radius:5px}
+.xterm-decoration{pointer-events:none}
+.u-msg{background:rgba(217,119,87,.14);border-left:3px solid #D97757;border-radius:2px;box-sizing:border-box}
 </style></head><body><div id=""t""></div>
 <script>" + Res("web.xterm.js") + "</script><script>" + Res("web.addon-fit.js") + @"</script>
 <script>
 const post=m=>chrome.webview.postMessage(m);
-const term=new Terminal({fontFamily:'""Cascadia Mono"",Consolas,monospace',fontSize:14,cursorBlink:true,scrollback:20000,allowProposedApi:true,
+const term=new Terminal({fontFamily:'""Cascadia Mono"",Consolas,monospace',fontSize:14,lineHeight:1.25,cursorBlink:true,scrollback:20000,allowProposedApi:true,
  theme:{background:'#1A1918',foreground:'#FAF9F5',cursor:'#D97757',cursorAccent:'#1A1918',selectionBackground:'#5a3a2e',
  black:'#1A1918',red:'#E5637E',green:'#7FD39B',yellow:'#E5B84B',blue:'#5B8DEF',magenta:'#B069E3',cyan:'#3FC1C9',white:'#D8D6CC',
  brightBlack:'#6b6862',brightRed:'#F08098',brightGreen:'#99E3B3',brightYellow:'#F2CB6E',brightBlue:'#7FA6F5',brightMagenta:'#C48BEE',brightCyan:'#66D4DB',brightWhite:'#FAF9F5'}});
@@ -63,6 +65,37 @@ const fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(document.getElem
 function doFit(){const e=document.getElementById('t');if(e.clientWidth<80||e.clientHeight<40)return;try{fit.fit();}catch(x){}}
 new ResizeObserver(doFit).observe(document.body);
 term.onData(d=>post({t:'in',d:d}));
+/* Eigene Nachrichten (Zeilen mit dem Zeichen ❯) farbig hinterlegen, damit sie sich von Claudes Antworten abheben. */
+const marks=new Map();let scanTimer=0;
+function clearMarks(){marks.forEach(v=>v.d.dispose());marks.clear();}
+function scanMsgs(full){
+  const b=term.buffer.active,total=b.length,start=full?Math.max(0,total-1500):Math.max(0,total-80);
+  const txt=i=>{const l=b.getLine(i);return l?l.translateToString(true):'';};
+  const want=new Map();
+  for(let i=start;i<total;i++){
+    const s=txt(i);
+    if(!/^\s{0,2}❯\s*\S/.test(s))continue;
+    if(i>0&&/^\s*[─━]{8,}/.test(txt(i-1)))continue;
+    let n=1;
+    while(i+n<total){
+      const t=txt(i+n),l=b.getLine(i+n);
+      if(t.trim()===''||/^\s*[●✻✢✶✽·⎿└*]/.test(t))break;
+      if((l&&l.isWrapped)||/^\s{2,}\S/.test(t))n++;else break;
+    }
+    want.set(i,n);i+=n-1;
+  }
+  marks.forEach((v,k)=>{if(k>=start&&(!want.has(k)||want.get(k)!==v.n)){v.d.dispose();marks.delete(k);}});
+  want.forEach((n,k)=>{
+    if(marks.has(k))return;
+    const mk=term.registerMarker(k-(b.baseY+b.cursorY));if(!mk)return;
+    const d=term.registerDecoration({marker:mk,x:0,width:term.cols,height:n,layer:'top'});if(!d)return;
+    d.onRender(el=>el.classList.add('u-msg'));
+    marks.set(k,{d:d,n:n});
+  });
+}
+function scheduleScan(full){clearTimeout(scanTimer);scanTimer=setTimeout(()=>{try{scanMsgs(full);}catch(x){}},120);}
+term.onWriteParsed(()=>scheduleScan(false));
+term.onResize(()=>{clearMarks();scheduleScan(true);});
 term.onResize(s=>post({t:'size',c:s.cols,r:s.rows}));
 term.onTitleChange(t=>post({t:'title',v:t}));
 term.attachCustomKeyEventHandler(e=>{
