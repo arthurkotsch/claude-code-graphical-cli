@@ -59,12 +59,16 @@
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                   <Grid Width="38" Height="38" VerticalAlignment="Top">
                     <Ellipse Fill="{Binding ColorBrush}"/>
-                    <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="Bold" Foreground="White"
+                    <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="Bold" Foreground="White" Visibility="{Binding LetterVis}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Ellipse Fill="{Binding ImgBrush}" Visibility="{Binding ImgVis}"/>
                   </Grid>
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#FAF9F5" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="11.5" TextWrapping="Wrap"/>
+                    <Border Visibility="{Binding PlanVis}" HorizontalAlignment="Left" Background="#3A2A22" BorderBrush="#7A4A38" BorderThickness="1" CornerRadius="4" Padding="7,1" Margin="0,5,0,0" ToolTip="Abo laut lokaler Anmeldung">
+                      <TextBlock Text="{Binding Plan}" FontSize="10.5" FontWeight="SemiBold" Foreground="#E9A98F"/>
+                    </Border>
                   </StackPanel>
                   <StackPanel Grid.Column="2" Visibility="{Binding PctVis}" VerticalAlignment="Center" ToolTip="{Binding PctTip}">
                     <TextBlock Text="{Binding PctText}" FontSize="20" FontWeight="Bold" Foreground="{Binding ColorBrush}" HorizontalAlignment="Right"/>

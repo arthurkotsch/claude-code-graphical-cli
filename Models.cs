@@ -18,6 +18,8 @@ public class Account
     /// <summary>Leer = Standardordner (~/.claude). Sonst CLAUDE_CONFIG_DIR.</summary>
     public string Dir { get; set; } = "";
     public string Color { get; set; } = "#D97757";
+    /// <summary>Pfad zum eigenen Bild (Logo) des Kontos, leer = Buchstabe.</summary>
+    public string Image { get; set; } = "";
     public List<string> Projects { get; set; } = new();
     public List<string> Pinned { get; set; } = new();
     public List<string> Hidden { get; set; } = new();
@@ -125,6 +127,28 @@ public static class Store
 public static class AccountService
 {
     public static string UserHome => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    /// <summary>Abo-Art aus der lokalen Anmeldung, z. B. "Max 5x · 100 $". Leer, wenn unbekannt.</summary>
+    public static string ReadPlan(Account a)
+    {
+        try
+        {
+            var f = Path.Combine(ConfigDir(a), ".credentials.json");
+            if (!File.Exists(f)) return "";
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(f).TrimStart((char)0xFEFF));
+            if (!doc.RootElement.TryGetProperty("claudeAiOauth", out var o)) return "";
+            string type = o.TryGetProperty("subscriptionType", out var st) ? (st.GetString() ?? "").ToLowerInvariant() : "";
+            string tier = o.TryGetProperty("rateLimitTier", out var rt) ? (rt.GetString() ?? "").ToLowerInvariant() : "";
+            if (type == "max" || tier.Contains("max"))
+                return tier.Contains("20x") ? "Max 20x · 200 $" : tier.Contains("5x") ? "Max 5x · 100 $" : "Max";
+            if (type == "pro") return "Pro · 20 $";
+            if (type == "team") return "Team";
+            if (type == "enterprise") return "Enterprise";
+            if (type == "free") return "Free";
+            return type.Length > 0 ? char.ToUpperInvariant(type[0]) + type[1..] : "";
+        }
+        catch { return ""; }
+    }
 
     public static string ConfigDir(Account a) =>
         string.IsNullOrEmpty(a.Dir) ? Path.Combine(UserHome, ".claude") : a.Dir;
@@ -317,6 +341,12 @@ public class AccountVM : INotifyPropertyChanged
     public string Name => Model.Name;
     public string Initial => string.IsNullOrEmpty(Model.Name) ? "?" : Model.Name[..1].ToUpperInvariant();
     public Brush ColorBrush => Palette.Brush(Model.Color);
+    public string Plan { get; set; } = "";
+    public Visibility PlanVis => LoggedIn && Plan.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public bool HasImage => !string.IsNullOrEmpty(Model.Image) && File.Exists(Model.Image);
+    public Visibility ImgVis => HasImage ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility LetterVis => HasImage ? Visibility.Collapsed : Visibility.Visible;
+    public Brush ImgBrush => HasImage ? Avatars.Brush(Model.Image) : null;
     public string StatusText => LoggedIn ? "✓ " + (Email ?? "angemeldet") : "nicht angemeldet – „Anmelden“ klicken";
     public string UsageText { get; set; } = "";
     public string Note { get; set; } = "";
@@ -397,5 +427,42 @@ public static class Dwm
             DwmSetWindowAttribute(h, 20, ref on, 4);
             DwmSetWindowAttribute(h, 19, ref on, 4);
         };
+    }
+}
+
+public static class Avatars
+{
+    static string Dir => Path.Combine(Store.AppDir, "avatars");
+
+    public static Brush Brush(string path)
+    {
+        try
+        {
+            var bi = new System.Windows.Media.Imaging.BitmapImage();
+            bi.BeginInit(); bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bi.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
+            bi.UriSource = new Uri(path); bi.EndInit(); bi.Freeze();
+            var b = new ImageBrush(bi) { Stretch = Stretch.UniformToFill }; b.Freeze(); return b;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Kopiert das gewählte Bild verkleinert (max. 256 px) als PNG in den App-Ordner.</summary>
+    public static string Save(string accountId, string source)
+    {
+        Directory.CreateDirectory(Dir);
+        var bi = new System.Windows.Media.Imaging.BitmapImage();
+        bi.BeginInit(); bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        bi.DecodePixelWidth = 256; bi.UriSource = new Uri(source); bi.EndInit(); bi.Freeze();
+        var dest = Path.Combine(Dir, accountId + "-" + DateTime.Now.Ticks + ".png");
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bi));
+        using (var fs = File.Create(dest)) enc.Save(fs);
+        return dest;
+    }
+
+    public static void Delete(string path)
+    {
+        try { if (!string.IsNullOrEmpty(path) && path.StartsWith(Dir, StringComparison.OrdinalIgnoreCase)) File.Delete(path); } catch { }
     }
 }

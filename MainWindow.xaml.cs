@@ -118,6 +118,7 @@ public partial class MainWindow : Window
         {
             var (ok, mail) = await Task.Run(() => AccountService.ReadStatus(vm.Model));
             vm.SetStatus(ok, mail);
+            vm.Plan = ok ? await Task.Run(() => AccountService.ReadPlan(vm.Model)) : "";
         }
         // gleiche Anmeldung in mehreren Konten?
         foreach (var vm in accs)
@@ -618,6 +619,7 @@ public partial class MainWindow : Window
         while (Directory.Exists(dir) || cfg.Accounts.Any(x => string.Equals(x.Dir, dir, StringComparison.OrdinalIgnoreCase)))
             dir = Path.Combine(AccountService.UserHome, $".claude-{slug}-{i++}");
         var a = new Account { Name = dlg.AccName, Dir = dir, Color = dlg.AccColor };
+        if (!string.IsNullOrEmpty(dlg.NewImage)) { try { a.Image = Avatars.Save(a.Id, dlg.NewImage); } catch { } }
         AccountService.InitDir(dir, dlg.Share);
         cfg.Accounts.Add(a);
         var vm = new AccountVM(a); accs.Add(vm);
@@ -633,6 +635,13 @@ public partial class MainWindow : Window
         var dlg = new AccountDialog(this, vm.Model);
         if (dlg.ShowDialog() != true) return;
         vm.Model.Name = dlg.AccName; vm.Model.Color = dlg.AccColor;
+        if (dlg.NewImage != null)
+        {
+            var oldImg = vm.Model.Image;
+            if (dlg.NewImage.Length == 0) vm.Model.Image = "";
+            else { try { vm.Model.Image = Avatars.Save(vm.Model.Id, dlg.NewImage); } catch { MsgBox.Info(this, "Bild nicht geladen", "Die Datei konnte nicht als Bild gelesen werden."); } }
+            if (vm.Model.Image != oldImg) Avatars.Delete(oldImg);
+        }
         vm.Changed(); Store.Save(cfg);
         if (tabUsage.IsChecked == true) BuildUsagePage();
     }

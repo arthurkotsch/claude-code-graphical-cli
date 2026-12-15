@@ -9,6 +9,21 @@
     <TextBlock Text="NAME" Style="{StaticResource Label}" Margin="2,18,0,6"/>
     <TextBox x:Name="txtName"/>
     <TextBlock Text="Zum Beispiel Arbeit, Privat oder Zweitkonto" FontSize="11.5" Foreground="{StaticResource DimBrush}" Margin="2,6,0,0"/>
+    <TextBlock Text="BILD / LOGO" Style="{StaticResource Label}" Margin="2,18,0,8"/>
+    <StackPanel Orientation="Horizontal">
+      <Grid Width="52" Height="52">
+        <Ellipse x:Name="prevCircle" Fill="#D97757"/>
+        <TextBlock x:Name="prevLetter" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Ellipse x:Name="prevImg" Visibility="Collapsed"/>
+      </Grid>
+      <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal">
+          <Button Style="{StaticResource Btn}" Content="Bild wählen …" Click="PickImage_Click" Padding="14,7"/>
+          <Button x:Name="bClearImg" Style="{StaticResource Btn}" Content="Entfernen" Click="ClearImage_Click" Padding="14,7" Margin="8,0,0,0"/>
+        </StackPanel>
+        <TextBlock Text="PNG, JPG oder ICO – am besten quadratisch" FontSize="11.5" Foreground="{StaticResource DimBrush}" Margin="2,6,0,0"/>
+      </StackPanel>
+    </StackPanel>
     <TextBlock Text="FARBE" Style="{StaticResource Label}" Margin="2,18,0,8"/>
     <StackPanel x:Name="pnlColors" Orientation="Horizontal"/>
     <CheckBox x:Name="chkShare" IsChecked="True" Margin="0,22,0,0"
