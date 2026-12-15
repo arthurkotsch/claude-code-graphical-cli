@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ClaudeCodeGraphicalCLI</RootNamespace>
+    <AssemblyName>ClaudeCodeGraphicalCLI</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Product>Claude Code Graphical CLI</Product>
+    <Company>kotsch.tech</Company>
+    <Authors>kotsch.tech</Authors>
+    <Version>1.0.0</Version>
+    <Description>Grafische Oberfläche für die Claude-Code-CLI mit mehreren Konten - by kotsch.tech</Description>
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="Web\xterm.js" LogicalName="web.xterm.js" />
+    <EmbeddedResource Include="Web\xterm.css" LogicalName="web.xterm.css" />
+    <EmbeddedResource Include="Web\addon-fit.js" LogicalName="web.addon-fit.js" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+</Project>

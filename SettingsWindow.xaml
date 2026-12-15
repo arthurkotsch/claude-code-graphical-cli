@@ -1,0 +1,41 @@
+<Window x:Class="ClaudeCodeGraphicalCLI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Einstellungen" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Cascadia Mono, Consolas, Segoe UI" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="26">
+    <TextBlock Text="Einstellungen" FontSize="19" FontWeight="SemiBold" Foreground="#FAF9F5"/>
+
+    <TextBlock Text="CLAUDE-PROGRAMM" Style="{StaticResource Label}" Margin="2,20,0,6"/>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBox x:Name="txtExe" IsReadOnly="True"/>
+      <Button Grid.Column="2" Style="{StaticResource Btn}" Content="Ändern …" Click="BrowseExe_Click"/>
+    </Grid>
+    <TextBlock x:Name="tExeState" FontSize="12" Margin="2,6,0,0"/>
+
+    <TextBlock Text="TERMINAL" Style="{StaticResource Label}" Margin="2,20,0,8"/>
+    <WrapPanel>
+      <RadioButton x:Name="rbEmbed" GroupName="t" Style="{StaticResource Chip}" Content="In der App (eingebettet)" Click="Term_Click"/>
+      <RadioButton x:Name="rbWt" GroupName="t" Style="{StaticResource Chip}" Content="Windows Terminal (extern)" Click="Term_Click"/>
+      <RadioButton x:Name="rbPs" GroupName="t" Style="{StaticResource Chip}" Content="PowerShell-Fenster" Click="Term_Click"/>
+    </WrapPanel>
+
+    <TextBlock Text="DATEN" Style="{StaticResource Label}" Margin="2,14,0,6"/>
+    <Button Style="{StaticResource Btn}" Content="Programmordner mit Einstellungen öffnen" HorizontalAlignment="Left" Click="OpenData_Click"/>
+
+    <Border Background="#161514" CornerRadius="6" Padding="16" Margin="0,22,0,0">
+      <StackPanel>
+        <TextBlock Text="Claude Code Graphical CLI  ·  Version 1.0" FontWeight="SemiBold" Foreground="#FAF9F5"/>
+        <TextBlock Foreground="{StaticResource DimBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Text="Eine grafische Oberfläche für die installierte Claude-Code-CLI mit mehreren Konten. Inoffizielles Werkzeug von kotsch.tech, nicht von Anthropic."/>
+        <TextBlock x:Name="lnk" Text="kotsch.tech" Foreground="{StaticResource AccentBrush}" Cursor="Hand" Margin="0,8,0,0"
+                   MouseLeftButtonUp="Site_Click"/>
+      </StackPanel>
+    </Border>
+
+    <Button Style="{StaticResource BtnPrimary}" Content="Fertig" Padding="26,9" FontSize="13" HorizontalAlignment="Right"
+            Margin="0,22,0,0" IsDefault="True" Click="Done_Click"/>
+  </StackPanel>
+</Window>

@@ -1,0 +1,399 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+
+namespace ClaudeCodeGraphicalCLI;
+
+public class Account
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
+    public string Name { get; set; } = "";
+    /// <summary>Leer = Standardordner (~/.claude). Sonst CLAUDE_CONFIG_DIR.</summary>
+    public string Dir { get; set; } = "";
+    public string Color { get; set; } = "#D97757";
+    public List<string> Projects { get; set; } = new();
+    public List<string> Pinned { get; set; } = new();
+    public List<string> Hidden { get; set; } = new();
+}
+
+public class AppConfig
+{
+    public List<Account> Accounts { get; set; } = new();
+    public string Last { get; set; } = "";
+    public string Session { get; set; } = "new";   // new | cont | res
+    public string Model { get; set; } = "def";     // def | opus | sonnet | haiku
+    public string Perm { get; set; } = "def";      // def | edit | plan | bypass
+    public string Terminal { get; set; } = "wt";   // wt | ps
+    public string ClaudePath { get; set; } = "";
+    public bool PrivateLogin { get; set; } = true;
+    /// <summary>embed = Terminal im App-Fenster, ext = externes Terminalfenster (siehe Terminal).</summary>
+    public string Mode { get; set; } = "embed";
+}
+
+public static class Palette
+{
+    public static readonly string[] Colors =
+        { "#D97757", "#5B8DEF", "#43B581", "#B069E3", "#E5B84B", "#E5637E", "#3FC1C9", "#8C8A82" };
+    public static Brush Brush(string hex)
+    {
+        try { return (Brush)new BrushConverter().ConvertFromString(hex)!; }
+        catch { return Brushes.Gray; }
+    }
+}
+
+public static class Store
+{
+    public static readonly string AppDir =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClaudeCodeGraphicalCLI");
+    static string CfgPath => Path.Combine(AppDir, "config.json");
+    static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
+
+    public static AppConfig Load()
+    {
+        try
+        {
+            if (File.Exists(CfgPath))
+            {
+                var c = JsonSerializer.Deserialize<AppConfig>(File.ReadAllText(CfgPath));
+                if (c != null && c.Accounts.Count > 0) return c;
+            }
+        }
+        catch { }
+        var cfg = ImportOld() ?? Fresh();
+        Save(cfg);
+        return cfg;
+    }
+
+    public static void Save(AppConfig c)
+    {
+        try
+        {
+            Directory.CreateDirectory(AppDir);
+            File.WriteAllText(CfgPath, JsonSerializer.Serialize(c, Opt));
+        }
+        catch { }
+    }
+
+    static AppConfig Fresh()
+    {
+        var main = new Account { Name = "Hauptkonto", Dir = "", Color = Palette.Colors[1] };
+        return new AppConfig { Accounts = { main }, Last = main.Id };
+    }
+
+    /// <summary>Übernimmt die Konten des früheren PowerShell-Starters (gleiche Ordner, gleiche Anmeldung).</summary>
+    static AppConfig ImportOld()
+    {
+        try
+        {
+            var old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClaudeLauncher", "config.json");
+            if (!File.Exists(old)) return null;
+            using var doc = JsonDocument.Parse(File.ReadAllText(old, Encoding.UTF8).TrimStart('﻿'));
+            var cfg = new AppConfig();
+            int i = 0;
+            foreach (var p in doc.RootElement.GetProperty("profiles").EnumerateArray())
+            {
+                var dir = p.GetProperty("dir").GetString() ?? "";
+                var a = new Account
+                {
+                    Name = p.GetProperty("name").GetString() ?? "Konto",
+                    Dir = dir,
+                    Color = dir == "" ? Palette.Colors[1] : Palette.Colors[i++ == 0 ? 0 : 2]
+                };
+                foreach (var pr in p.GetProperty("projects").EnumerateArray())
+                    if (pr.GetString() is { Length: > 0 } s) a.Projects.Add(s);
+                cfg.Accounts.Add(a);
+            }
+            if (cfg.Accounts.Count == 0) return null;
+            cfg.Last = cfg.Accounts.Last().Id;
+            return cfg;
+        }
+        catch (Exception ex)
+        {
+            try { Directory.CreateDirectory(AppDir); File.WriteAllText(Path.Combine(AppDir, "import-error.txt"), ex.ToString()); } catch { }
+            return null;
+        }
+    }
+}
+
+public static class AccountService
+{
+    public static string UserHome => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+    public static string ConfigDir(Account a) =>
+        string.IsNullOrEmpty(a.Dir) ? Path.Combine(UserHome, ".claude") : a.Dir;
+
+    public static (bool loggedIn, string email) ReadStatus(Account a)
+    {
+        string dir = ConfigDir(a);
+        string json = string.IsNullOrEmpty(a.Dir) ? Path.Combine(UserHome, ".claude.json") : Path.Combine(dir, ".claude.json");
+        string email = null;
+        try
+        {
+            if (File.Exists(json))
+            {
+                var m = Regex.Match(File.ReadAllText(json), "\"emailAddress\"\\s*:\\s*\"([^\"]+)\"");
+                if (m.Success) email = m.Groups[1].Value;
+            }
+        }
+        catch { }
+        // Angemeldet = die CLI hat wirklich ein Token (claudeAiOauth) oder einen API-Schlüssel gespeichert.
+        // Die E-Mail in .claude.json allein beweist nichts (kann aus der Umgebung übernommen sein).
+        bool creds = false;
+        try
+        {
+            var cf = Path.Combine(dir, ".credentials.json");
+            if (File.Exists(cf))
+            {
+                var raw = File.ReadAllText(cf);
+                creds = raw.Contains("\"claudeAiOauth\"") && raw.Contains("\"accessToken\"");
+            }
+        }
+        catch { }
+        return (creds, creds ? email : null);
+    }
+
+    public static string FindClaude(string configured)
+    {
+        if (!string.IsNullOrWhiteSpace(configured) && File.Exists(configured)) return configured;
+        var cands = new[]
+        {
+            Path.Combine(UserHome, ".local", "bin", "claude.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm", "claude.cmd"),
+        };
+        foreach (var c in cands) if (File.Exists(c)) return c;
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            foreach (var n in new[] { "claude.exe", "claude.cmd" })
+            {
+                try { var p = Path.Combine(dir.Trim('"'), n); if (File.Exists(p)) return p; } catch { }
+            }
+        }
+        return null;
+    }
+
+    public static string Slug(string name)
+    {
+        var s = Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        return s.Length == 0 ? "konto" : s;
+    }
+
+    /// <summary>Legt den Konto-Ordner an; optional werden Skills/Befehle/Agents (Verknüpfung) und CLAUDE.md (Kopie) übernommen.</summary>
+    public static void InitDir(string dir, bool share)
+    {
+        Directory.CreateDirectory(dir);
+        if (!share) return;
+        var main = Path.Combine(UserHome, ".claude");
+        foreach (var n in new[] { "skills", "commands", "agents" })
+        {
+            var src = Path.Combine(main, n); var dst = Path.Combine(dir, n);
+            if (Directory.Exists(src) && !Directory.Exists(dst))
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{dst}\" \"{src}\"")
+                    { CreateNoWindow = true, UseShellExecute = false };
+                    Process.Start(psi)?.WaitForExit(5000);
+                }
+                catch { }
+            }
+        }
+        var md = Path.Combine(main, "CLAUDE.md");
+        var mdDst = Path.Combine(dir, "CLAUDE.md");
+        if (File.Exists(md) && !File.Exists(mdDst)) { try { File.Copy(md, mdDst); } catch { } }
+    }
+}
+
+public static class Launcher
+{
+    static string Q(string s) => s.Replace("'", "''");
+
+    /// <summary>Startet claude in einem eigenen Terminalfenster mit dem Konto-Ordner des Kontos.</summary>
+    /// <summary>Umgebung für eine eingebettete Sitzung (ohne Reste einer fremden Claude-Sitzung).</summary>
+    public static Dictionary<string, string> BuildEnv(Account acc, bool priv)
+    {
+        var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (System.Collections.DictionaryEntry e in Environment.GetEnvironmentVariables()) env[(string)e.Key] = (string)e.Value;
+        bool inClaude = env.ContainsKey("CLAUDE_CODE_ENTRYPOINT") || env.ContainsKey("CLAUDECODE");
+        foreach (var k in env.Keys.ToList())
+        {
+            bool drop = (k.StartsWith("CLAUDE_CODE_", StringComparison.OrdinalIgnoreCase) && !k.Equals("CLAUDE_CODE_GIT_BASH_PATH", StringComparison.OrdinalIgnoreCase))
+                        || k.StartsWith("CLAUDE_AGENT_", StringComparison.OrdinalIgnoreCase) || k.Equals("CLAUDECODE", StringComparison.OrdinalIgnoreCase)
+                        || (inClaude && (k.Equals("ANTHROPIC_BASE_URL", StringComparison.OrdinalIgnoreCase) || k.Equals("ANTHROPIC_AUTH_TOKEN", StringComparison.OrdinalIgnoreCase) || k.Equals("ANTHROPIC_API_KEY", StringComparison.OrdinalIgnoreCase)));
+            if (drop) env.Remove(k);
+        }
+        env.Remove("CLAUDE_CONFIG_DIR"); env.Remove("BROWSER");
+        if (!string.IsNullOrEmpty(acc.Dir)) env["CLAUDE_CONFIG_DIR"] = acc.Dir;
+        var pb = priv ? PrivateBrowserCmd() : null;
+        if (pb != null) env["BROWSER"] = pb;
+        env["CCGUI_ACCOUNT"] = acc.Id;
+        env["TERM"] = "xterm-256color"; env["COLORTERM"] = "truecolor";
+        return env;
+    }
+
+    public static string BuildCommandLine(string exe, string args)
+    {
+        var a0 = (args ?? "").TrimStart();
+        bool plain = a0.StartsWith("auth") || a0.StartsWith("--help") || a0.StartsWith("--version");
+        if (!plain && File.Exists(LimitsService.SettingsPath)) a0 = $"--settings \"{LimitsService.SettingsPath}\" " + a0;
+        args = string.IsNullOrWhiteSpace(a0) ? "" : " " + a0;
+        return exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase)
+            ? $"cmd.exe /d /s /c \"\"{exe}\"{args}\""
+            : $"\"{exe}\"{args}";
+    }
+
+    public static string PrivateBrowserCmd()
+    {
+        string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var cands = new (string exe, string flag)[]
+        {
+            (Path.Combine(pf86, @"Microsoft\Edge\Application\msedge.exe"), "--inprivate"),
+            (Path.Combine(pf, @"Microsoft\Edge\Application\msedge.exe"), "--inprivate"),
+            (Path.Combine(pf, @"Google\Chrome\Application\chrome.exe"), "--incognito"),
+            (Path.Combine(local, @"Google\Chrome\Application\chrome.exe"), "--incognito"),
+            (Path.Combine(pf, @"Mozilla Firefox\firefox.exe"), "-private-window"),
+        };
+        foreach (var (exe, flag) in cands)
+        {
+            if (!File.Exists(exe)) continue;
+            Directory.CreateDirectory(Store.AppDir);
+            var cmd = Path.Combine(Store.AppDir, "private-browser.cmd");
+            File.WriteAllText(cmd, "@echo off\r\nset \"URL=%~1\"\r\nstart \"\" \"" + exe + "\" " + flag + " \"%URL%\"\r\n", Encoding.ASCII);
+            return cmd;
+        }
+        return null;
+    }
+
+    public static void Run(AppConfig cfg, Account acc, string claudeExe, string workDir, string claudeArgs, string title, bool privateBrowser = false)
+    {
+        string pb = privateBrowser ? PrivateBrowserCmd() : null;
+        var lines = new List<string>
+        {
+            $"$Host.UI.RawUI.WindowTitle='{Q(title)}'",
+            string.IsNullOrEmpty(acc.Dir)
+                ? "Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue"
+                : $"$env:CLAUDE_CONFIG_DIR='{Q(acc.Dir)}'",
+            // Reste einer fremden Claude-Sitzung entfernen (sonst übernimmt die CLI deren Konto)
+            "Get-ChildItem Env: | Where-Object { $_.Name -match '^(CLAUDE_CODE_|CLAUDE_AGENT_|CLAUDECODE$)' -and $_.Name -ne 'CLAUDE_CODE_GIT_BASH_PATH' } | ForEach-Object { Remove-Item -LiteralPath (\"Env:\" + $_.Name) -ErrorAction SilentlyContinue }",
+            pb != null ? $"$env:BROWSER='{Q(pb)}'" : "Remove-Item Env:BROWSER -ErrorAction SilentlyContinue",
+            $"Set-Location -LiteralPath '{Q(workDir)}'",
+            $"& '{Q(claudeExe)}' {claudeArgs}",
+        };
+        string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(string.Join("\r\n", lines)));
+        string safeTitle = title.Replace("\"", "");
+
+        if (cfg.Terminal == "wt")
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("wt.exe",
+                    $"-w new new-tab --title \"{safeTitle}\" --tabColor \"{acc.Color}\" --suppressApplicationTitle " +
+                    $"powershell.exe -NoExit -NoProfile -EncodedCommand {enc}")
+                { UseShellExecute = false };
+                Process.Start(psi);
+                return;
+            }
+            catch { /* Windows Terminal fehlt -> PowerShell-Fenster */ }
+        }
+        Process.Start(new ProcessStartInfo("powershell.exe", $"-NoExit -NoProfile -EncodedCommand {enc}")
+        { UseShellExecute = true, WorkingDirectory = workDir });
+    }
+}
+
+public class AccountVM : INotifyPropertyChanged
+{
+    public Account Model { get; }
+    public bool LoggedIn { get; private set; }
+    public string Email { get; private set; }
+    public AccountVM(Account a) { Model = a; }
+
+    public string Name => Model.Name;
+    public string Initial => string.IsNullOrEmpty(Model.Name) ? "?" : Model.Name[..1].ToUpperInvariant();
+    public Brush ColorBrush => Palette.Brush(Model.Color);
+    public string StatusText => LoggedIn ? "✓ " + (Email ?? "angemeldet") : "nicht angemeldet – „Anmelden“ klicken";
+    public string UsageText { get; set; } = "";
+    public string Note { get; set; } = "";
+    public bool HasPct { get; set; }
+    public double Pct { get; set; }
+    public string PctTip { get; set; } = "";
+    public string PctLabel { get; set; } = "vs. Rekord";
+    public bool HasLimits { get; set; }
+    public double L5 { get; set; }
+    public double L7 { get; set; }
+    public bool Has5 { get; set; }
+    public bool Has7 { get; set; }
+    public string LimTip { get; set; } = "";
+    public string CostTip { get; set; } = "";
+    public string L5Text => Has5 ? $"{L5:0} %" : "–";
+    public string L7Text => Has7 ? $"{L7:0} %" : "–";
+    static System.Windows.GridLength Fill(double p) => new(Math.Max(0.0001, Math.Min(100, p)), System.Windows.GridUnitType.Star);
+    static System.Windows.GridLength Rest(double p) => new(Math.Max(0.0001, 100 - Math.Min(100, p)), System.Windows.GridUnitType.Star);
+    public System.Windows.GridLength Fill5 => Fill(Has5 ? L5 : 0);
+    public System.Windows.GridLength Rest5 => Rest(Has5 ? L5 : 0);
+    public System.Windows.GridLength Fill7 => Fill(Has7 ? L7 : 0);
+    public System.Windows.GridLength Rest7 => Rest(Has7 ? L7 : 0);
+    static Brush LimBrush(double p) => Palette.Brush(p >= 90 ? "#E5637E" : p >= 70 ? "#E5B84B" : "#D97757");
+    public Brush Bar5 => Has5 ? LimBrush(L5) : Palette.Brush("#5A5753");
+    public Brush Bar7 => Has7 ? LimBrush(L7) : Palette.Brush("#5A5753");
+    public Visibility LimVis => Visibility.Visible;
+    public string PctText => HasPct ? $"{Pct:0} %" : "";
+    public System.Windows.GridLength FillStar => new(Math.Max(0.0001, Pct), System.Windows.GridUnitType.Star);
+    public System.Windows.GridLength RestStar => new(Math.Max(0.0001, 100 - Pct), System.Windows.GridUnitType.Star);
+    public Visibility PctVis => Visibility.Collapsed;
+    public Visibility UsageOnlyVis => Visibility.Collapsed;
+    public Visibility NoteVis => string.IsNullOrEmpty(Note) ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility UsageVis => string.IsNullOrEmpty(UsageText) ? Visibility.Collapsed : Visibility.Visible;
+    public Brush StatusBrush => Palette.Brush(LoggedIn ? "#7FD39B" : "#E0A458");
+
+    public void SetStatus(bool loggedIn, string email)
+    {
+        LoggedIn = loggedIn; Email = email; Changed();
+    }
+    public void Changed() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
+    public event PropertyChangedEventHandler PropertyChanged;
+}
+
+public class ProjectVM
+{
+    public string Path { get; set; }
+    public bool Pinned { get; set; }
+    public string Sessions { get; set; } = "";
+    public string Tokens { get; set; } = "";
+    public string Ago { get; set; } = "";
+    public string Group { get; set; } = "Zuletzt benutzt";
+    public bool Exists { get; set; } = true;
+    public double Fade => Exists ? 1.0 : 0.45;
+    public string Leaf { get { var l = System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')); return string.IsNullOrEmpty(l) ? Path : l; } }
+    public double Share { get; set; }
+    public string SessText { get; set; } = "";
+    public string CostText { get; set; } = "";
+    public string Initial => Leaf.Length > 0 ? Leaf.Substring(0, 1).ToUpperInvariant() : "?";
+    public Brush TileBrush { get { int h = 0; foreach (var c in Path.ToLowerInvariant()) h = h * 31 + c; return Palette.Brush(Tiles[Math.Abs(h) % Tiles.Length]); } }
+    static readonly string[] Tiles = { "#D97757", "#C4684A", "#B9825F", "#9C7A5F", "#8A7F73", "#A06A55" };
+    public System.Windows.GridLength FillStar => new(Math.Max(0.0001, Share), System.Windows.GridUnitType.Star);
+    public System.Windows.GridLength RestStar => new(Math.Max(0.0001, 100 - Share), System.Windows.GridUnitType.Star);
+    public string PinGlyph => Pinned ? "★" : "☆";
+    public Brush PinBrush => Palette.Brush(Pinned ? "#E5B84B" : "#6A6A75");
+}
+
+public static class Dwm
+{
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int val, int size);
+    /// <summary>Dunkle Titelleiste.</summary>
+    public static void Dark(Window w)
+    {
+        w.SourceInitialized += (_, _) =>
+        {
+            int on = 1; var h = new WindowInteropHelper(w).Handle;
+            DwmSetWindowAttribute(h, 20, ref on, 4);
+            DwmSetWindowAttribute(h, 19, ref on, 4);
+        };
+    }
+}
