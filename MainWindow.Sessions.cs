@@ -78,7 +78,7 @@ public partial class MainWindow
 
     Border BuildChip(SessionTab t)
     {
-        t.Dot = new Ellipse { Width = 8, Height = 8, Fill = Palette.Brush("#7FD39B"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        t.Dot = new Ellipse { Width = 8, Height = 8, Fill = Palette.Ui("#7FD39B"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         t.Label = T(t.Title, 12.5, "#D8D6CC"); t.Label.MaxWidth = 190;
         var close = new Button { Content = "✕", Style = (Style)FindResource("IconBtn"), Width = 22, Height = 22, FontSize = 11, Margin = new Thickness(6, 0, -4, 0), ToolTip = "Sitzung schließen" };
         close.Click += (_, _) => CloseSession(t);
@@ -86,7 +86,7 @@ public partial class MainWindow
         sp.Children.Add(t.Dot); sp.Children.Add(t.Label); sp.Children.Add(close);
         var b = new Border
         {
-            Background = Palette.Brush("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 5, 8, 5),
+            Background = Palette.Ui("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 5, 8, 5),
             Margin = new Thickness(0, 0, 8, 7), Cursor = Cursors.Hand, Child = sp, ToolTip = t.Title
         };
         b.MouseLeftButtonUp += (_, _) => SelectSession(t);
@@ -98,8 +98,8 @@ public partial class MainWindow
         foreach (var s in sessions)
         {
             bool sel = s == curSess;
-            s.Chip.Background = Palette.Brush(sel ? "#D97757" : "#2D2C2A");
-            s.Label.Foreground = Palette.Brush(sel ? "#FFFFFF" : "#D8D6CC");
+            s.Chip.Background = Palette.Ui(sel ? "#D97757" : "#2D2C2A");
+            s.Label.Foreground = Palette.Ui(sel ? "#FFFFFF" : "#D8D6CC");
         }
     }
 
@@ -138,14 +138,14 @@ public partial class MainWindow
     {
         if (t != curSess) return;
         tbSessState.Text = t.Ended ? "● beendet" : "● läuft";
-        tbSessState.Foreground = Palette.Brush(t.Ended ? "#8C8A82" : "#7FD39B");
+        tbSessState.Foreground = Palette.Ui(t.Ended ? "#8C8A82" : "#7FD39B");
         btnRestart.Visibility = t.Ended && t.Kind == "claude" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void OnSessionExited(SessionTab t, int code)
     {
         t.Ended = true;
-        t.Dot.Fill = Palette.Brush("#8C8A82");
+        t.Dot.Fill = Palette.Ui("#8C8A82");
         UpdateSessionState(t);
         RefreshStatus();
         if (t.Kind == "login" && code == 0)

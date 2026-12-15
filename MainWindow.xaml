@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ClaudeCodeGraphicalCLI"
         Title="Claude Code Graphical CLI by Kotsch.Tech" Width="1180" Height="940" MinWidth="1040" MinHeight="800"
-        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Cascadia Mono, Consolas, Segoe UI" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="Window_Drop">
   <Grid x:Name="root" Margin="28,22,28,24">
     <Grid.RowDefinitions>
@@ -12,24 +12,23 @@
 
     <!-- Kopf: Willkommensbox wie in der Claude-Code-CLI -->
     <Grid x:Name="hdr" Grid.Row="0" Margin="0,0,0,20">
-      <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="18,14" HorizontalAlignment="Left">
+      <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="18,14" HorizontalAlignment="Left">
         <StackPanel Orientation="Horizontal">
           <local:Mascot Width="78" Height="42" VerticalAlignment="Center"/>
           <StackPanel Margin="22,0,8,0" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="✻ " FontSize="17" Foreground="{StaticResource AccentBrush}"/>
-              <TextBlock Text="Claude Code Graphical CLI" FontSize="17" FontWeight="SemiBold" Foreground="#FAF9F5"/>
+              <TextBlock Text="✻ " FontSize="17" Foreground="{DynamicResource AccentBrush}"/>
+              <TextBlock Text="Claude Code Graphical CLI" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-              <TextBlock Text="by " FontSize="12.5" Foreground="{StaticResource DimBrush}"/>
-              <TextBlock x:Name="lnkSite" Text="Kotsch.Tech" FontSize="12.5" Foreground="{StaticResource AccentBrush}"
+              <TextBlock Text="by " FontSize="12.5" Foreground="{DynamicResource DimBrush}"/>
+              <TextBlock x:Name="lnkSite" Text="Kotsch.Tech" FontSize="12.5" Foreground="{DynamicResource AccentBrush}"
                          Cursor="Hand" MouseLeftButtonUp="Site_Click"/>
             </StackPanel>
-            <TextBlock Text="/konto  ·  /ordner  ·  /start  ·  /nutzung" FontSize="12.5" Foreground="{StaticResource DimBrush}" Margin="0,2,0,0"/>
           </StackPanel>
         </StackPanel>
       </Border>
-      <Button x:Name="btnSettings" Style="{StaticResource IconBtn}" Content="⚙" HorizontalAlignment="Right"
+      <Button x:Name="btnSettings" Style="{StaticResource IconBtn}" Content="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" HorizontalAlignment="Right"
               VerticalAlignment="Top" ToolTip="Einstellungen" Click="Settings_Click"/>
     </Grid>
 
@@ -39,11 +38,11 @@
       </Grid.ColumnDefinitions>
 
       <!-- Konten -->
-      <Border x:Name="accPanel" Grid.Column="0" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="16">
+      <Border x:Name="accPanel" Grid.Column="0" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="16">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="KONTEN" Style="{StaticResource Label}" Margin="4,2,0,12"/>
           <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <TextBlock x:Name="txtAccInfo" FontSize="11" Foreground="#8C8A82" TextWrapping="Wrap" Margin="4,0,0,10"/>
+            <TextBlock x:Name="txtAccInfo" FontSize="11" Foreground="{DynamicResource C_8C8A82}" TextWrapping="Wrap" Margin="4,0,0,10"/>
             <Button Style="{StaticResource Btn}" Content="+  Neues Konto" Click="NewAccount_Click"/>
             <Grid Margin="0,8,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -64,49 +63,49 @@
                     <Rectangle RadiusX="10" RadiusY="10" Fill="{Binding ImgBrush}" Visibility="{Binding ImgVis}" RenderOptions.BitmapScalingMode="HighQuality"/>
                   </Grid>
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#FAF9F5" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="11.5" TextWrapping="Wrap"/>
-                    <Border Visibility="{Binding PlanVis}" HorizontalAlignment="Left" Background="#3A2A22" BorderBrush="#7A4A38" BorderThickness="1" CornerRadius="4" Padding="7,1" Margin="0,5,0,0" ToolTip="Abo laut lokaler Anmeldung">
-                      <TextBlock Text="{Binding Plan}" FontSize="10.5" FontWeight="SemiBold" Foreground="#E9A98F"/>
+                    <Border Visibility="{Binding PlanVis}" HorizontalAlignment="Left" Background="{DynamicResource C_3A2A22}" BorderBrush="{DynamicResource C_7A4A38}" BorderThickness="1" CornerRadius="4" Padding="7,1" Margin="0,5,0,0" ToolTip="Abo laut lokaler Anmeldung">
+                      <TextBlock Text="{Binding Plan}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource C_E9A98F}"/>
                     </Border>
                   </StackPanel>
                   <StackPanel Grid.Column="2" Visibility="{Binding PctVis}" VerticalAlignment="Center" ToolTip="{Binding PctTip}">
                     <TextBlock Text="{Binding PctText}" FontSize="20" FontWeight="Bold" Foreground="{Binding ColorBrush}" HorizontalAlignment="Right"/>
-                    <TextBlock Text="{Binding PctLabel}" FontSize="9.5" Foreground="#8C8A82" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
+                    <TextBlock Text="{Binding PctLabel}" FontSize="9.5" Foreground="{DynamicResource C_8C8A82}" HorizontalAlignment="Right" Margin="0,-2,0,0"/>
                   </StackPanel>
                   <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,11,0,0" Visibility="{Binding PctVis}" ToolTip="{Binding PctTip}">
                     <Grid Height="5">
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{Binding FillStar}"/><ColumnDefinition Width="{Binding RestStar}"/>
                       </Grid.ColumnDefinitions>
-                      <Border Grid.ColumnSpan="2" Background="#3A3836" CornerRadius="2.5"/>
+                      <Border Grid.ColumnSpan="2" Background="{DynamicResource C_3A3836}" CornerRadius="2.5"/>
                       <Border Grid.Column="0" Background="{Binding ColorBrush}" CornerRadius="2.5"/>
                     </Grid>
-                    <TextBlock Text="{Binding UsageText}" Foreground="#8C8A82" FontSize="11" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding UsageText}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
                   <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,11,0,0" Visibility="{Binding LimVis}" ToolTip="{Binding LimTip}">
                     <Grid>
-                      <StackPanel Orientation="Horizontal"><TextBlock Text="5-Std.-Limit" FontSize="11" Foreground="#C2C0B6"/><TextBlock Text="{Binding L5Info}" FontSize="10.5" Foreground="#77756D" Margin="8,0,0,0" VerticalAlignment="Bottom"/></StackPanel>
+                      <StackPanel Orientation="Horizontal"><TextBlock Text="5-Std.-Limit" FontSize="11" Foreground="{DynamicResource C_C2C0B6}"/><TextBlock Text="{Binding L5Info}" FontSize="10.5" Foreground="{DynamicResource C_77756D}" Margin="8,0,0,0" VerticalAlignment="Bottom"/></StackPanel>
                       <TextBlock Text="{Binding L5Text}" FontSize="12" FontWeight="Bold" Foreground="{Binding Bar5}" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid Height="5" Margin="0,3,0,8">
                       <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Fill5}"/><ColumnDefinition Width="{Binding Rest5}"/></Grid.ColumnDefinitions>
-                      <Border Grid.ColumnSpan="2" Background="#3A3836" CornerRadius="2.5"/>
+                      <Border Grid.ColumnSpan="2" Background="{DynamicResource C_3A3836}" CornerRadius="2.5"/>
                       <Border Grid.Column="0" Background="{Binding Bar5}" CornerRadius="2.5"/>
                     </Grid>
                     <Grid>
-                      <StackPanel Orientation="Horizontal"><TextBlock Text="Woche" FontSize="11" Foreground="#C2C0B6"/><TextBlock Text="{Binding L7Info}" FontSize="10.5" Foreground="#77756D" Margin="8,0,0,0" VerticalAlignment="Bottom"/></StackPanel>
+                      <StackPanel Orientation="Horizontal"><TextBlock Text="Woche" FontSize="11" Foreground="{DynamicResource C_C2C0B6}"/><TextBlock Text="{Binding L7Info}" FontSize="10.5" Foreground="{DynamicResource C_77756D}" Margin="8,0,0,0" VerticalAlignment="Bottom"/></StackPanel>
                       <TextBlock Text="{Binding L7Text}" FontSize="12" FontWeight="Bold" Foreground="{Binding Bar7}" HorizontalAlignment="Right"/>
                     </Grid>
                     <Grid Height="5" Margin="0,3,0,0">
                       <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding Fill7}"/><ColumnDefinition Width="{Binding Rest7}"/></Grid.ColumnDefinitions>
-                      <Border Grid.ColumnSpan="2" Background="#3A3836" CornerRadius="2.5"/>
+                      <Border Grid.ColumnSpan="2" Background="{DynamicResource C_3A3836}" CornerRadius="2.5"/>
                       <Border Grid.Column="0" Background="{Binding Bar7}" CornerRadius="2.5"/>
                     </Grid>
-                    <TextBlock Text="{Binding UsageText}" Foreground="#8C8A82" FontSize="11" Margin="0,8,0,0" ToolTip="{Binding CostTip}"/>
+                    <TextBlock Text="{Binding UsageText}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,8,0,0" ToolTip="{Binding CostTip}"/>
                   </StackPanel>
-                  <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding Note}" Visibility="{Binding NoteVis}" Foreground="#E0A458" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                  <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding UsageText}" Visibility="{Binding UsageOnlyVis}" Foreground="#8C8A82" FontSize="11" Margin="0,8,0,0"/>
+                  <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding Note}" Visibility="{Binding NoteVis}" Foreground="{DynamicResource C_E0A458}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                  <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding UsageText}" Visibility="{Binding UsageOnlyVis}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,8,0,0"/>
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -115,13 +114,13 @@
       </Border>
 
       <!-- Rechts: Start / Nutzung -->
-      <Border Grid.Column="2" Background="{StaticResource PanelBrush}" CornerRadius="8" Padding="22,18,22,20">
+      <Border Grid.Column="2" Background="{DynamicResource PanelBrush}" CornerRadius="8" Padding="22,18,22,20">
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
             <RadioButton x:Name="tabStart" GroupName="tab" Tag="start" Style="{StaticResource Chip}" Content="▶  Start" IsChecked="True" Click="Tab_Click"/>
             <RadioButton x:Name="tabUsage" GroupName="tab" Tag="usage" Style="{StaticResource Chip}" Content="◔  Nutzung" Click="Tab_Click"/>
-            <Border Width="1" Background="#3E3C39" Margin="4,2,12,9"/>
+            <Border Width="1" Background="{DynamicResource C_3E3C39}" Margin="4,2,12,9"/>
             <WrapPanel x:Name="pnlTabs"/>
           </StackPanel>
 
@@ -138,7 +137,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="txtDir" Grid.Column="0" Padding="34,11,12,11" VerticalContentAlignment="Center" KeyDown="Dir_KeyDown"
                          ToolTip="Ordner eintippen, ins Fenster ziehen oder rechts wählen"/>
-                <TextBlock Grid.Column="0" Text="›" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                <TextBlock Grid.Column="0" Text="›" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                            IsHitTestVisible="False" Margin="15,0,0,3" VerticalAlignment="Center"/>
                 <Button Grid.Column="2" Style="{StaticResource Btn}" Padding="16,10" Content="📁  Ordner wählen …" Click="Browse_Click"/>
               </Grid>
@@ -150,13 +149,13 @@
               <Grid Grid.Row="0" Margin="0,0,0,10">
                 <TextBlock Text="PROJEKTE DIESES KONTOS" Style="{StaticResource Label}" Margin="2,0,0,0" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                  <Grid><TextBox x:Name="txtFilter" Width="210" Padding="10,6" FontSize="12" ToolTip="Projekte filtern" TextChanged="Filter_Changed"/><TextBlock Text="⌕  Projekte suchen …" FontSize="12" Foreground="#6F6D66" IsHitTestVisible="False" Margin="11,0,0,1" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text.Length, ElementName=txtFilter}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
+                  <Grid><TextBox x:Name="txtFilter" Width="210" Padding="10,6" FontSize="12" ToolTip="Projekte filtern" TextChanged="Filter_Changed"/><TextBlock Text="⌕  Projekte suchen …" FontSize="12" Foreground="{DynamicResource C_6F6D66}" IsHitTestVisible="False" Margin="11,0,0,1" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text.Length, ElementName=txtFilter}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
                   <Button Style="{StaticResource Btn}" Content="Aus Liste entfernen" Margin="8,0,0,0" Padding="11,5" FontSize="12" Click="RemoveProject_Click"/>
                 </StackPanel>
               </Grid>
-              <Border Grid.Row="2" Background="#1C1B1A" CornerRadius="6" Padding="4,6,4,4">
+              <Border Grid.Row="2" Background="{DynamicResource C_1C1B1A}" CornerRadius="6" Padding="4,6,4,4">
                 <Grid>
-                  <TextBlock x:Name="txtEmptyProj" Foreground="#8C8A82" FontSize="12.5" TextWrapping="Wrap" Margin="12,10,12,0" Visibility="Collapsed"
+                  <TextBlock x:Name="txtEmptyProj" Foreground="{DynamicResource C_8C8A82}" FontSize="12.5" TextWrapping="Wrap" Margin="12,10,12,0" Visibility="Collapsed"
                              Text="Noch keine Projekte für dieses Konto. Wähle oben einen Ordner oder ziehe ihn ins Fenster – nach dem ersten Start erscheint er hier mit Sitzungen und Nutzung."/>
                   <ListBox x:Name="lstProj" MinHeight="90" SelectionChanged="Proj_SelectionChanged"
                            MouseDoubleClick="Proj_DoubleClick" Button.Click="Pin_Click">
@@ -179,22 +178,22 @@
                             <TextBlock Text="{Binding Initial}" FontSize="16" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Border>
                           <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Leaf}" FontSize="14.5" FontWeight="SemiBold" Foreground="#FAF9F5" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{StaticResource DimBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,12,0"/>
+                            <TextBlock Text="{Binding Leaf}" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Path}" FontSize="11" Foreground="{DynamicResource DimBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,12,0"/>
                           </StackPanel>
                           <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,14,0">
                             <Grid>
-                              <TextBlock Text="{Binding Tokens}" FontSize="12.5" FontWeight="SemiBold" Foreground="#E8E6DC"/>
-                              <TextBlock Text="{Binding CostText}" FontSize="12" Foreground="#E5B84B" HorizontalAlignment="Right"/>
+                              <TextBlock Text="{Binding Tokens}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource C_E8E6DC}"/>
+                              <TextBlock Text="{Binding CostText}" FontSize="12" Foreground="{DynamicResource C_E5B84B}" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Height="4" Margin="0,5,0,0">
                               <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding FillStar}"/><ColumnDefinition Width="{Binding RestStar}"/></Grid.ColumnDefinitions>
-                              <Border Grid.ColumnSpan="2" Background="#33312F" CornerRadius="2"/>
+                              <Border Grid.ColumnSpan="2" Background="{DynamicResource C_33312F}" CornerRadius="2"/>
                               <Border Grid.Column="0" Background="{Binding TileBrush}" CornerRadius="2"/>
                             </Grid>
-                            <TextBlock Text="{Binding SessText}" FontSize="11" Foreground="{StaticResource DimBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding SessText}" FontSize="11" Foreground="{DynamicResource DimBrush}" Margin="0,4,0,0"/>
                           </StackPanel>
-                          <TextBlock Grid.Column="3" Text="{Binding Ago}" FontSize="12" Foreground="{StaticResource DimBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                          <TextBlock Grid.Column="3" Text="{Binding Ago}" FontSize="12" Foreground="{DynamicResource DimBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
                           <Button Grid.Column="4" Style="{StaticResource IconBtn}" Content="{Binding PinGlyph}" FontSize="16"
                                   Foreground="{Binding PinBrush}" ToolTip="Anheften / lösen" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -211,7 +210,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
                   <TextBlock Text="SITZUNG" Style="{StaticResource Label}" Margin="2,0,0,7"/>
-                  <Border Background="{StaticResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
+                  <Border Background="{DynamicResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
                     <WrapPanel x:Name="pnlSession" Orientation="Horizontal">
                       <RadioButton GroupName="s" Tag="new" Style="{StaticResource Seg}" Content="Neu" IsChecked="True" Click="Opt_Click" ToolTip="Neue Sitzung beginnen"/>
                       <RadioButton GroupName="s" Tag="cont" Style="{StaticResource Seg}" Content="Fortsetzen" Click="Opt_Click" ToolTip="Letzte Sitzung in diesem Ordner fortsetzen (--continue)"/>
@@ -221,7 +220,7 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                   <TextBlock Text="MODELL" Style="{StaticResource Label}" Margin="2,0,0,7"/>
-                  <Border Background="{StaticResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
+                  <Border Background="{DynamicResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
                     <WrapPanel x:Name="pnlModel" Orientation="Horizontal">
                       <RadioButton GroupName="m" Tag="def" Style="{StaticResource Seg}" Content="Standard" IsChecked="True" Click="Opt_Click"/>
                       <RadioButton GroupName="m" Tag="opus" Style="{StaticResource Seg}" Content="Opus" Click="Opt_Click"/>
@@ -236,7 +235,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
                   <TextBlock Text="BERECHTIGUNGEN" Style="{StaticResource Label}" Margin="2,0,0,7"/>
-                  <Border Background="{StaticResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
+                  <Border Background="{DynamicResource FieldBrush}" CornerRadius="7" Padding="3" HorizontalAlignment="Left">
                     <WrapPanel x:Name="pnlPerm" Orientation="Horizontal">
                       <RadioButton GroupName="p" Tag="def" Style="{StaticResource Seg}" Content="Nachfragen" IsChecked="True" Click="Opt_Click" ToolTip="Claude fragt vor jeder Änderung"/>
                       <RadioButton GroupName="p" Tag="edit" Style="{StaticResource Seg}" Content="Bearbeiten erlauben" Click="Opt_Click" ToolTip="Dateiänderungen ohne Nachfrage (--permission-mode acceptEdits)"/>
@@ -253,7 +252,7 @@
             </StackPanel>
 
             <!-- Befehlszeile -->
-            <Border Grid.Row="3" Background="#161514" BorderBrush="#3E3C39" BorderThickness="1" CornerRadius="6" Padding="14,11" Margin="0,16,0,0">
+            <Border Grid.Row="3" Background="{DynamicResource C_161514}" BorderBrush="{DynamicResource C_3E3C39}" BorderThickness="1" CornerRadius="6" Padding="14,11" Margin="0,16,0,0">
               <TextBlock x:Name="txtPreview" FontSize="12.5" TextWrapping="Wrap"/>
             </Border>
           </Grid>
@@ -266,12 +265,12 @@
           <!-- Seite: laufende Sitzung (eingebettetes Terminal) -->
           <Grid x:Name="pageSession" Grid.Row="1" Visibility="Collapsed">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="#2D2C2A" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+            <Border Grid.Row="0" Background="{DynamicResource C_2D2C2A}" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <WrapPanel VerticalAlignment="Center">
-                  <TextBlock x:Name="tbSessInfo" FontSize="12.5" FontWeight="SemiBold" Foreground="#FAF9F5" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                  <TextBlock Text="Modell" FontSize="11" Foreground="#8C8A82" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="tbSessInfo" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                  <TextBlock Text="Modell" FontSize="11" Foreground="{DynamicResource C_8C8A82}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                   <Button Style="{StaticResource Btn}" Padding="10,5" FontSize="12" Margin="0,2,6,2" Tag="default" Content="Standard" Click="Model_Click" ToolTip="/model default"/>
                   <Button Style="{StaticResource Btn}" Padding="10,5" FontSize="12" Margin="0,2,6,2" Tag="opus" Content="Opus" Click="Model_Click" ToolTip="/model opus"/>
                   <Button Style="{StaticResource Btn}" Padding="10,5" FontSize="12" Margin="0,2,6,2" Tag="sonnet" Content="Sonnet" Click="Model_Click" ToolTip="/model sonnet"/>
@@ -284,9 +283,9 @@
                   <Button Style="{StaticResource Btn}" Padding="10,5" FontSize="12" Margin="0,2,6,2" Content="A+" Click="FontPlus_Click" ToolTip="Schrift größer"/>
                   <Button x:Name="btnRestart" Style="{StaticResource BtnPrimary}" Padding="12,5" FontSize="12" Margin="0,2,6,2" Content="↻ Neu starten" Click="Restart_Click" Visibility="Collapsed"/>
                 </WrapPanel>
-                <TextBlock x:Name="tbSessState" Grid.Column="1" FontSize="12" Foreground="#7FD39B" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <TextBlock x:Name="tbSessState" Grid.Column="1" FontSize="12" Foreground="{DynamicResource C_7FD39B}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                 <Popup x:Name="popCmds" PlacementTarget="{Binding ElementName=btnCmds}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-                  <Border Background="#2D2C2A" BorderBrush="#4A4844" BorderThickness="1" CornerRadius="6" Padding="6" Margin="0,4,0,0">
+                  <Border Background="{DynamicResource C_2D2C2A}" BorderBrush="{DynamicResource C_4A4844}" BorderThickness="1" CornerRadius="6" Padding="6" Margin="0,4,0,0">
                     <StackPanel x:Name="pnlCmds" Width="330"/>
                   </Border>
                 </Popup>
@@ -307,7 +306,7 @@
                   ToolTip="Anmeldung im privaten Browserfenster. Nötig, wenn du dich mit einem ANDEREN Konto anmelden willst – sonst nimmt der Browser dein bereits eingeloggtes claude.ai-Konto."/>
         <Button Style="{StaticResource Btn}" Content="Abmelden" Margin="14,0,0,0" Click="Logout_Click"/>
         <Button Style="{StaticResource Btn}" Content="Konto-Ordner öffnen" Margin="8,0,0,0" Click="OpenCfg_Click"/>
-        <TextBlock x:Name="txtStatus" Foreground="#8C8A82" FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="txtStatus" Foreground="{DynamicResource C_8C8A82}" FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0" MaxWidth="330" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
       <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Content="Claude starten   ▶" Click="Start_Click"/>
     </Grid>

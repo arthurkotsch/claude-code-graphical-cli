@@ -15,12 +15,12 @@
     <Style x:Key="Label" TargetType="TextBlock">
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}"/>
     </Style>
 
     <Style x:Key="Btn" TargetType="Button">
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-      <Setter Property="Background" Value="#3A3836"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource C_3A3836}"/>
       <Setter Property="Padding" Value="14,8"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -40,14 +40,14 @@
       </Setter>
     </Style>
     <Style x:Key="BtnPrimary" TargetType="Button" BasedOn="{StaticResource Btn}">
-      <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="Padding" Value="30,13"/>
     </Style>
     <Style x:Key="IconBtn" TargetType="Button">
-      <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}"/>
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontSize" Value="16"/>
@@ -61,7 +61,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#3A3836"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource C_3A3836}"/>
                 <Setter Property="Foreground" Value="White"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -71,8 +71,8 @@
     </Style>
 
     <Style x:Key="Chip" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#D8D6CC"/>
-      <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource C_D8D6CC}"/>
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Margin" Value="0,0,8,7"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -83,9 +83,9 @@
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#44413E"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource C_44413E}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -95,7 +95,7 @@
     </Style>
 
     <Style x:Key="Seg" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#C2C0B6"/>
+      <Setter Property="Foreground" Value="{DynamicResource C_C2C0B6}"/>
       <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Margin" Value="0,0,2,0"/>
@@ -106,9 +106,9 @@
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#3A3836"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource C_3A3836}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
                 <Setter Property="Foreground" Value="White"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -137,21 +137,21 @@
     </Style>
 
     <Style TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#D8D6CC"/>
+      <Setter Property="Foreground" Value="{DynamicResource C_D8D6CC}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
             <StackPanel Orientation="Horizontal">
-              <Border x:Name="box" Width="20" Height="20" CornerRadius="6" Background="{StaticResource FieldBrush}" BorderBrush="#55524D" BorderThickness="1" VerticalAlignment="Top">
+              <Border x:Name="box" Width="20" Height="20" CornerRadius="6" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource C_55524D}" BorderThickness="1" VerticalAlignment="Top">
                 <Path x:Name="tick" Data="M4.5,10 L8.5,14 L15.5,5.5" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
               </Border>
               <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="box" Property="Background" Value="{StaticResource AccentBrush}"/>
-                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                 <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -161,8 +161,8 @@
     </Style>
 
     <Style TargetType="TextBox">
-      <Setter Property="Background" Value="{StaticResource FieldBrush}"/>
-      <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
       <Setter Property="CaretBrush" Value="White"/>
       <Setter Property="SelectionBrush" Value="#D97757"/>
       <Setter Property="FontSize" Value="13"/>
@@ -174,7 +174,7 @@
               <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#D97757"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource C_D97757}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -191,10 +191,10 @@
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#2D2B29"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource C_2D2B29}"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#33261F"/>
-                <Setter TargetName="bd" Property="BorderBrush" Value="#D97757"/>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource C_33261F}"/>
+                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource C_D97757}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -219,7 +219,7 @@
                 <Track.Thumb>
                   <Thumb>
                     <Thumb.Template>
-                      <ControlTemplate TargetType="Thumb"><Border Background="#55524D" CornerRadius="4" Margin="1,0"/></ControlTemplate>
+                      <ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource C_55524D}" CornerRadius="4" Margin="1,0"/></ControlTemplate>
                     </Thumb.Template>
                   </Thumb>
                 </Track.Thumb>

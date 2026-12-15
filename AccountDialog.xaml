@@ -2,22 +2,22 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="520" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-        Background="{StaticResource PanelBrush}" Foreground="{StaticResource TextBrush}"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Cascadia Mono, Consolas, Segoe UI" WindowStartupLocation="CenterOwner">
   <StackPanel Margin="26">
-    <TextBlock x:Name="tTitle" FontSize="19" FontWeight="SemiBold" Foreground="#FAF9F5"/>
+    <TextBlock x:Name="tTitle" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
     <TextBlock Text="NAME" Style="{StaticResource Label}" Margin="2,18,0,6"/>
     <TextBox x:Name="txtName"/>
-    <TextBlock Text="Zum Beispiel Arbeit, Privat oder Zweitkonto" FontSize="11.5" Foreground="{StaticResource DimBrush}" Margin="2,6,0,0"/>
+    <TextBlock Text="Zum Beispiel Arbeit, Privat oder Zweitkonto" FontSize="11.5" Foreground="{DynamicResource DimBrush}" Margin="2,6,0,0"/>
 
     <TextBlock Text="BILD / LOGO" Style="{StaticResource Label}" Margin="2,18,0,8"/>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <!-- Ausschnitt: genau das, was später als Kontobild gespeichert wird -->
-      <Border x:Name="cropBox" Width="176" Height="176" CornerRadius="39" Background="#F2F0EA" ClipToBounds="True"
+      <Border x:Name="cropBox" Width="176" Height="176" CornerRadius="39" Background="{DynamicResource C_F2F0EA}" ClipToBounds="True"
               Cursor="SizeAll" MouseWheel="Crop_Wheel" MouseLeftButtonDown="Crop_Down" MouseMove="Crop_Move" MouseLeftButtonUp="Crop_Up">
         <Grid>
-          <Border x:Name="prevCircle" Background="#D97757"/>
+          <Border x:Name="prevCircle" Background="{DynamicResource C_D97757}"/>
           <TextBlock x:Name="prevLetter" FontSize="64" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
           <Image x:Name="imgEd" Stretch="Uniform" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"
                  RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
@@ -37,12 +37,12 @@
         </StackPanel>
         <Grid x:Name="zoomRow" Margin="0,14,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <TextBlock Text="Zoom" FontSize="12" Foreground="#C2C0B6" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <TextBlock Text="Zoom" FontSize="12" Foreground="{DynamicResource C_C2C0B6}" VerticalAlignment="Center" Margin="0,0,10,0"/>
           <Slider x:Name="sldZoom" Grid.Column="1" Minimum="0.5" Maximum="8" Value="1" ValueChanged="Zoom_Changed" VerticalAlignment="Center"/>
           <Button Grid.Column="2" Style="{StaticResource Btn}" Content="Zurücksetzen" FontSize="11.5" Padding="9,4" Margin="10,0,0,0" Click="ResetView_Click"/>
         </Grid>
         <TextBlock x:Name="tCropHint" Text="Mit dem Mausrad zoomen, mit gedrückter Maustaste verschieben. Der Rahmen zeigt, was gespeichert wird."
-                   FontSize="11.5" Foreground="{StaticResource DimBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                   FontSize="11.5" Foreground="{DynamicResource DimBrush}" TextWrapping="Wrap" Margin="0,10,0,0"/>
       </StackPanel>
     </Grid>
 
@@ -50,7 +50,7 @@
     <StackPanel x:Name="pnlColors" Orientation="Horizontal"/>
     <CheckBox x:Name="chkShare" IsChecked="True" Margin="0,22,0,0"
               Content="Skills, Befehle, Agents und CLAUDE.md vom Hauptkonto mitnutzen"/>
-    <TextBlock x:Name="tHint" Foreground="{StaticResource DimBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+    <TextBlock x:Name="tHint" Foreground="{DynamicResource DimBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
                Text="Jedes Konto bekommt einen eigenen Ordner mit eigener Anmeldung, eigenem Verlauf und eigenen Einstellungen. Angemeldet wird anschließend über den Browser."/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
       <Button Style="{StaticResource Btn}" Content="Abbrechen" Click="Cancel_Click" Margin="0,0,10,0"/>

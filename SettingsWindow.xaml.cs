@@ -23,7 +23,7 @@ public partial class SettingsWindow : Window
         var p = AccountService.FindClaude(cfg.ClaudePath);
         txtExe.Text = p ?? "";
         tExeState.Text = p != null ? "✓ gefunden" : "✗ nicht gefunden – bitte claude.exe auswählen";
-        tExeState.Foreground = Palette.Brush(p != null ? "#7FD39B" : "#E0A458");
+        tExeState.Foreground = Palette.Ui(p != null ? "#7FD39B" : "#E0A458");
     }
 
     void BrowseExe_Click(object s, RoutedEventArgs e)

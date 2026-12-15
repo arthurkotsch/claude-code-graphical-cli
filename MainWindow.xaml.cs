@@ -310,9 +310,9 @@ public partial class MainWindow : Window
         var a = Cur;
         var env = a != null && !string.IsNullOrEmpty(a.Dir) ? $"CLAUDE_CONFIG_DIR={a.Dir}  " : "";
         var il = txtPreview.Inlines; il.Clear();
-        il.Add(new System.Windows.Documents.Run("› ") { Foreground = Palette.Brush("#D97757"), FontWeight = FontWeights.Bold });
-        if (env.Length > 0) il.Add(new System.Windows.Documents.Run(env) { Foreground = Palette.Brush("#6F6D66") });
-        il.Add(new System.Windows.Documents.Run("claude") { Foreground = Palette.Brush("#FAF9F5"), FontWeight = FontWeights.SemiBold });
+        il.Add(new System.Windows.Documents.Run("› ") { Foreground = Palette.Ui("#D97757"), FontWeight = FontWeights.Bold });
+        if (env.Length > 0) il.Add(new System.Windows.Documents.Run(env) { Foreground = Palette.Ui("#6F6D66") });
+        il.Add(new System.Windows.Documents.Run("claude") { Foreground = Palette.Ui("#FAF9F5"), FontWeight = FontWeights.SemiBold });
         foreach (var tok in BuildArgs().Split(' ', StringSplitOptions.RemoveEmptyEntries))
             il.Add(new System.Windows.Documents.Run(" " + tok) { Foreground = Palette.Brush(tok.StartsWith("-") ? "#E9A98F" : "#C2C0B6") });
     }
@@ -340,13 +340,13 @@ public partial class MainWindow : Window
 
     static TextBlock T(string text, double size = 13, string color = "#FAF9F5", bool bold = false) => new()
     {
-        Text = text, FontSize = size, Foreground = Palette.Brush(color),
+        Text = text, FontSize = size, Foreground = Palette.Ui(color),
         FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis
     };
 
     Border Card(UIElement c, double pad = 14) => new()
     {
-        Background = Palette.Brush("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(pad), Child = c
+        Background = Palette.Ui("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(pad), Child = c
     };
 
     void BuildUsagePage()
@@ -444,7 +444,7 @@ public partial class MainWindow : Window
             var name = T(model.Replace("claude-", ""), 12.5); row.Children.Add(name);
             var cnt = T($"{n:N0}  ·  {100.0 * n / mtot:0}%", 12, "#C2C0B6"); Grid.SetColumn(cnt, 1); row.Children.Add(cnt);
             mp.Children.Add(row);
-            mp.Children.Add(new Border { Height = 3, CornerRadius = new CornerRadius(2), Background = Palette.Brush("#D97757"),
+            mp.Children.Add(new Border { Height = 3, CornerRadius = new CornerRadius(2), Background = Palette.Ui("#D97757"),
                 HorizontalAlignment = HorizontalAlignment.Left, Width = Math.Max(4, 230.0 * n / mtot), Margin = new Thickness(0, 4, 0, 0) });
         }
         var left = Card(mp); left.Margin = new Thickness(0, 0, 10, 0);

@@ -37,12 +37,24 @@ public class AppConfig
     public bool PrivateLogin { get; set; } = true;
     /// <summary>embed = Terminal im App-Fenster, ext = externes Terminalfenster (siehe Terminal).</summary>
     public string Mode { get; set; } = "embed";
+    /// <summary>dark | light | system</summary>
+    public string Theme { get; set; } = "dark";
+    /// <summary>Limits automatisch im Hintergrund abrufen.</summary>
+    public bool ProbeOn { get; set; } = true;
+    public int ProbeMinutes { get; set; } = 5;
+    public double EurRate { get; set; } = 0.92;
+    /// <summary>Start-Schriftgröße im Terminal.</summary>
+    public int TermFont { get; set; } = 14;
+    /// <summary>Beim Start zuerst die Nutzungsseite zeigen.</summary>
+    public bool StartOnUsage { get; set; } = false;
 }
 
 public static class Palette
 {
     public static readonly string[] Colors =
         { "#D97757", "#5B8DEF", "#43B581", "#B069E3", "#E5B84B", "#E5637E", "#3FC1C9", "#8C8A82" };
+    /// <summary>Oberflächenfarbe: im hellen Design automatisch auf den hellen Gegenpart abgebildet.</summary>
+    public static Brush Ui(string hex) => Brush(Theme.Map(hex));
     public static Brush Brush(string hex)
     {
         try { return (Brush)new BrushConverter().ConvertFromString(hex)!; }
@@ -52,8 +64,11 @@ public static class Palette
 
 public static class Store
 {
-    public static readonly string AppDir =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClaudeCodeGraphicalCLI");
+    /// <summary>Mit der Umgebungsvariable CCGUI_DEMO_DIR läuft die App komplett in einem Beispielordner (Screenshots, Tests).</summary>
+    public static readonly string DemoDir = Environment.GetEnvironmentVariable("CCGUI_DEMO_DIR") ?? "";
+    public static readonly string AppDir = DemoDir.Length > 0
+        ? Path.Combine(DemoDir, "appdata")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ClaudeCodeGraphicalCLI");
     static string CfgPath => Path.Combine(AppDir, "config.json");
     static readonly JsonSerializerOptions Opt = new() { WriteIndented = true };
 
@@ -126,7 +141,9 @@ public static class Store
 
 public static class AccountService
 {
-    public static string UserHome => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    public static string UserHome => Store.DemoDir.Length > 0
+        ? Path.Combine(Store.DemoDir, "home")
+        : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
     /// <summary>Abo-Art aus der lokalen Anmeldung, z. B. "Max 5x · 100 $". Leer, wenn unbekannt.</summary>
     public static string ReadPlan(Account a)
@@ -371,9 +388,9 @@ public class AccountVM : INotifyPropertyChanged
     public System.Windows.GridLength Rest5 => Rest(Has5 ? L5 : 0);
     public System.Windows.GridLength Fill7 => Fill(Has7 ? L7 : 0);
     public System.Windows.GridLength Rest7 => Rest(Has7 ? L7 : 0);
-    static Brush LimBrush(double p) => Palette.Brush(p >= 90 ? "#E5637E" : p >= 70 ? "#E5B84B" : "#D97757");
-    public Brush Bar5 => Has5 ? LimBrush(L5) : Palette.Brush("#5A5753");
-    public Brush Bar7 => Has7 ? LimBrush(L7) : Palette.Brush("#5A5753");
+    static Brush LimBrush(double p) => Palette.Ui(p >= 90 ? "#E5637E" : p >= 70 ? "#E5B84B" : "#D97757");
+    public Brush Bar5 => Has5 ? LimBrush(L5) : Palette.Ui("#5A5753");
+    public Brush Bar7 => Has7 ? LimBrush(L7) : Palette.Ui("#5A5753");
     public Visibility LimVis => Visibility.Visible;
     public string PctText => HasPct ? $"{Pct:0} %" : "";
     public System.Windows.GridLength FillStar => new(Math.Max(0.0001, Pct), System.Windows.GridUnitType.Star);
@@ -382,7 +399,7 @@ public class AccountVM : INotifyPropertyChanged
     public Visibility UsageOnlyVis => Visibility.Collapsed;
     public Visibility NoteVis => string.IsNullOrEmpty(Note) ? Visibility.Collapsed : Visibility.Visible;
     public Visibility UsageVis => string.IsNullOrEmpty(UsageText) ? Visibility.Collapsed : Visibility.Visible;
-    public Brush StatusBrush => Palette.Brush(LoggedIn ? "#7FD39B" : "#E0A458");
+    public Brush StatusBrush => Palette.Ui(LoggedIn ? "#7FD39B" : "#E0A458");
 
     public void SetStatus(bool loggedIn, string email)
     {
@@ -412,7 +429,7 @@ public class ProjectVM
     public System.Windows.GridLength FillStar => new(Math.Max(0.0001, Share), System.Windows.GridUnitType.Star);
     public System.Windows.GridLength RestStar => new(Math.Max(0.0001, 100 - Share), System.Windows.GridUnitType.Star);
     public string PinGlyph => Pinned ? "★" : "☆";
-    public Brush PinBrush => Palette.Brush(Pinned ? "#E5B84B" : "#6A6A75");
+    public Brush PinBrush => Palette.Ui(Pinned ? "#E5B84B" : "#6A6A75");
 }
 
 public static class Dwm
@@ -423,10 +440,15 @@ public static class Dwm
     {
         w.SourceInitialized += (_, _) =>
         {
-            int on = 1; var h = new WindowInteropHelper(w).Handle;
-            DwmSetWindowAttribute(h, 20, ref on, 4);
-            DwmSetWindowAttribute(h, 19, ref on, 4);
+            Refresh(w);
         };
+    }
+    public static void Refresh(Window w)
+    {
+        int on = Theme.IsLight ? 0 : 1; var h = new WindowInteropHelper(w).Handle;
+        if (h == IntPtr.Zero) return;
+        DwmSetWindowAttribute(h, 20, ref on, 4);
+        DwmSetWindowAttribute(h, 19, ref on, 4);
     }
 }
 
