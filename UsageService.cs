@@ -48,6 +48,8 @@ public static class Pricing
         double usd = (inp * i + outp * o + cacheRead * i * 0.1 + cacheWrite * i * 1.25) / 1_000_000.0;
         return (long)(usd * 1_000_000);
     }
+    public static string Dollar(long micro) { double v = micro / 1_000_000.0; return "≈ " + (v >= 100 ? v.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : v.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))) + " $"; }
+    public static string Euro(long micro) { double v = micro / 1_000_000.0 * EurPerUsd; return "≈ " + (v >= 100 ? v.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : v.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))) + " €"; }
     public static string Short(long micro)
     {
         double usd = micro / 1_000_000.0;

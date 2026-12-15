@@ -157,9 +157,12 @@ public partial class MainWindow : Window
         var li = LimitsService.Read(v.Model.Id);
         var f = li?.Five != null && li.Five.Valid ? li.Five : null;
         var w = li?.Seven != null && li.Seven.Valid ? li.Seven : null;
-        v.HasLimits = f != null || w != null;
-        v.Has5 = f != null; v.L5 = f?.Pct ?? 0;
-        v.Has7 = w != null; v.L7 = w?.Pct ?? 0;
+        bool exp5 = f == null && li?.Five != null, exp7 = w == null && li?.Seven != null; // Fenster abgelaufen = wieder frei
+        v.HasLimits = f != null || w != null || exp5 || exp7;
+        v.Has5 = f != null || exp5; v.L5 = f?.Pct ?? 0;
+        v.Has7 = w != null || exp7; v.L7 = w?.Pct ?? 0;
+        v.L5Info = f != null ? "Reset " + f.Resets.ToString("HH:mm") : exp5 ? "zurückgesetzt" : "";
+        v.L7Info = w != null ? "Reset " + w.Resets.ToString("ddd HH:mm", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : exp7 ? "zurückgesetzt" : "";
         if (v.HasLimits)
         {
             var sb = new System.Text.StringBuilder("Echte Plan-Limits (wie /usage), Stand " + li.At.ToString("HH:mm") + " Uhr.");
@@ -384,7 +387,8 @@ public partial class MainWindow : Window
             sp.Children.Add(T("Tokens", 11.5, "#8C8A82"));
             sp.Children.Add(T($"{t.Msgs:N0} Nachrichten", 12, "#C2C0B6"));
             sp.Children.Add(T($"{t.Sessions} Sitzungen", 12, "#C2C0B6"));
-            sp.Children.Add(T(Pricing.Money(t.Cost), 12.5, "#E5B84B", true));
+            sp.Children.Add(T(Pricing.Dollar(t.Cost), 12.5, "#E5B84B", true));
+            sp.Children.Add(T(Pricing.Euro(t.Cost), 12, "#B8963F"));
             var c = Card(sp); c.Margin = new Thickness(0, 0, 10, 0);
             c.ToolTip = $"Eingabe {t.In:N0}\nAusgabe {t.Out:N0}\nCache schreiben {t.CacheWrite:N0}\nCache lesen {t.CacheRead:N0}";
             grid.Children.Add(c);

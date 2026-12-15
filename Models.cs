@@ -330,6 +330,8 @@ public class AccountVM : INotifyPropertyChanged
     public bool Has5 { get; set; }
     public bool Has7 { get; set; }
     public string LimTip { get; set; } = "";
+    public string L5Info { get; set; } = "";
+    public string L7Info { get; set; } = "";
     public string CostTip { get; set; } = "";
     public string L5Text => Has5 ? $"{L5:0} %" : "–";
     public string L7Text => Has7 ? $"{L7:0} %" : "–";
