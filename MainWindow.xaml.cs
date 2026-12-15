@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         RebuildProjects(true);
         UpdatePreview();
         StyleChips();
+        UpdateAdvice();
         if (pageUsage.Visibility == Visibility.Visible) BuildUsagePage();
     }
 
@@ -192,6 +193,27 @@ public partial class MainWindow : Window
         finally { probing = false; }
     }
 
+    /// <summary>Empfehlungsbox oben: aus den echten Limits aller Konten.</summary>
+    void UpdateAdvice()
+    {
+        if (advLines == null || accs == null) return;
+        var tips = Advisor.Build(accs.Where(a => a.LoggedIn).Select(a => (a.Model.Name, LimitsService.Read(a.Model.Id))), DateTime.Now);
+        advLines.Children.Clear();
+        if (accs.Count(a => a.LoggedIn) == 0) { advBox.Visibility = Visibility.Collapsed; return; }
+        advBox.Visibility = Visibility.Visible;
+        string Col(string k) => k switch { "go" => "#7FD39B", "push" => "#D97757", "warn" => "#E0A458", _ => "#8C8A82" };
+        string Icon(string k) => k switch { "go" => "●", "push" => "▲", "warn" => "■", _ => "○" };
+        advBox.BorderBrush = Palette.Ui(Col(tips[0].Kind));
+        foreach (var t in tips)
+        {
+            var tb = new TextBlock { FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) };
+            tb.Inlines.Add(new System.Windows.Documents.Run(Icon(t.Kind) + " ") { Foreground = Palette.Ui(Col(t.Kind)) });
+            tb.Inlines.Add(new System.Windows.Documents.Run(t.Title + "  ") { Foreground = Palette.Ui(t.Kind == "info" ? "#C2C0B6" : Col(t.Kind)), FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new System.Windows.Documents.Run(t.Text) { Foreground = Palette.Ui("#C2C0B6") });
+            advLines.Children.Add(tb);
+        }
+    }
+
     void ApplyLimits(AccountVM v)
     {
         var li = LimitsService.Read(v.Model.Id);
@@ -201,8 +223,8 @@ public partial class MainWindow : Window
         v.HasLimits = f != null || w != null || exp5 || exp7;
         v.Has5 = f != null || exp5; v.L5 = f?.Pct ?? 0;
         v.Has7 = w != null || exp7; v.L7 = w?.Pct ?? 0;
-        v.L5Info = f != null ? "Reset " + f.Resets.ToString("HH:mm") : exp5 ? "zurückgesetzt" : "";
-        v.L7Info = w != null ? "Reset " + w.Resets.ToString("ddd HH:mm", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) : exp7 ? "zurückgesetzt" : "";
+        v.L5Info = f != null ? "Reset " + f.Resets.ToString("HH:mm") + " · " + Advisor.Short(f.Resets - DateTime.Now) : exp5 ? "zurückgesetzt" : "";
+        v.L7Info = w != null ? "Reset " + w.Resets.ToString("ddd HH:mm", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " · " + Advisor.Short(w.Resets - DateTime.Now) : exp7 ? "zurückgesetzt" : "";
         if (v.HasLimits)
         {
             var sb = new System.Text.StringBuilder("Echte Plan-Limits (wie /usage), Stand " + li.At.ToString("HH:mm") + " Uhr.");
@@ -212,6 +234,7 @@ public partial class MainWindow : Window
         }
         else v.LimTip = "Noch kein Wert: Die echten Limit-Prozente erscheinen, sobald eine Sitzung dieses Kontos in der App läuft und geantwortet hat.";
         v.Changed();
+        UpdateAdvice();
     }
 
     void UpdateUsageText(AccountVM v)

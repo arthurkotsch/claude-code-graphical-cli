@@ -32,6 +32,7 @@ Claude Code Graphical CLI startet [Claude Code](https://code.claude.com) per Kli
 |---|---|
 | **Mehrere Konten** | Jedes Konto läuft mit eigenem `CLAUDE_CONFIG_DIR`. Eigene Anmeldung, eigener Verlauf, eigenes Logo mit Zoom-Editor, Abo-Plakette (Pro, Max 5x, Max 20x). |
 | **Echte Plan-Limits** | 5-Stunden- und Wochenlimit mit Reset-Zeit, direkt aus den Daten von Claude Code. Dieselben Werte wie in der Claude-Code-Desktop-App, nicht geschätzt. |
+| **Empfehlung oben** | Zeigt, welches Konto du jetzt nutzen solltest, wann welches Limit zurückgesetzt wird und wann sich viel Arbeit lohnt (zum Beispiel kurz vor dem Wochen-Reset mit viel freiem Anteil). Gerechnet wird nur aus den echten Prozenten und Reset-Zeiten. |
 | **Projekte als Karten** | Angeheftet, zuletzt benutzt, mit Tokens, Sitzungen und Kosten je Projekt. Suche und Stern zum Anheften. |
 | **Start per Klick** | Sitzung (neu, fortsetzen, auswählen), Modell, Berechtigungen und weitere Argumente. Der fertige Befehl steht farbig darunter. |
 | **Eingebettetes Terminal** | ConPTY und xterm.js in WebView2, mehrere Sitzungen als Reiter. Alternativ Windows Terminal oder PowerShell. |
@@ -84,6 +85,7 @@ flowchart LR
 
 - **Konten:** Die App legt je Konto einen Ordner an (zum Beispiel `~/.claude-agentur`) und startet `claude` mit `CLAUDE_CONFIG_DIR` darauf. Das Hauptkonto nutzt den Standardordner `~/.claude`.
 - **Limits:** Claude Code übergibt `rate_limits` (5 Stunden und 7 Tage, mit Reset-Zeit) an das Skript der Statusleiste. Die App startet jede Sitzung mit einer eigenen Statusleiste, die diese Werte in eine kleine Datei schreibt, und liest sie alle 20 Sekunden.
+- **Empfehlung:** Aus den Prozenten und Reset-Zeiten beider Fenster leitet die App ab, welches Konto am meisten frei hat, ob die Woche vor dem Reset noch viel Luft lässt (Hinweis "viel arbeiten") und ob das bisherige Tempo bis zum Reset nicht reicht (Hinweis "bremsen"). Die Regeln stehen in `Advisor.cs`.
 - **Aktuelle Werte ohne offene Sitzung:** Ist für ein Konto kein Fenster offen, startet die App alle 5 Minuten unsichtbar eine kurze Haiku-Sitzung, wartet auf die Werte und beendet sie wieder. Das kostet pro Lauf eine winzige Anfrage. Es gilt nur für angemeldete Konten im eingebetteten Modus und nicht, wenn für das Konto schon ein Fenster offen ist.
 - **Nutzung:** Gelesen werden die lokalen Protokolle `projects/*.jsonl` des Kontos. Neue und geänderte Dateien werden nachgelesen, der Rest kommt aus einem Zwischenspeicher.
 
