@@ -26,6 +26,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         LimitsService.Ensure();
+        { var ta = Environment.GetCommandLineArgs(); int td = Array.IndexOf(ta, "--test-dialog");
+          if (td > 0 && td + 1 < ta.Length) ContentRendered += (_, _) => { var d = new AccountDialog(this, cfg.Accounts.Last()); d.TestLoad(ta[td + 1], 2.2); d.Show();
+              var tm = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+              tm.Tick += (_, _) => { tm.Stop(); var el = (FrameworkElement)d.Content; var r = new System.Windows.Media.Imaging.RenderTargetBitmap((int)d.ActualWidth, (int)d.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); r.Render(d);
+                  var en = new System.Windows.Media.Imaging.PngBitmapEncoder(); en.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(r)); using (var fs = File.Create(Path.Combine(Path.GetTempPath(), "dialog.png"))) en.Save(fs); Application.Current.Shutdown(); };
+              tm.Start(); }; }
         var limTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         limTimer.Tick += (_, _) => { foreach (var vm in accs.ToList()) ApplyLimits(vm); };
         limTimer.Start();
@@ -620,7 +626,7 @@ public partial class MainWindow : Window
         while (Directory.Exists(dir) || cfg.Accounts.Any(x => string.Equals(x.Dir, dir, StringComparison.OrdinalIgnoreCase)))
             dir = Path.Combine(AccountService.UserHome, $".claude-{slug}-{i++}");
         var a = new Account { Name = dlg.AccName, Dir = dir, Color = dlg.AccColor };
-        if (!string.IsNullOrEmpty(dlg.NewImage)) { try { a.Image = Avatars.Save(a.Id, dlg.NewImage); } catch { } }
+        if (!string.IsNullOrEmpty(dlg.NewImage)) { try { a.Image = Avatars.Adopt(a.Id, dlg.NewImage); } catch { } }
         AccountService.InitDir(dir, dlg.Share);
         cfg.Accounts.Add(a);
         var vm = new AccountVM(a); accs.Add(vm);
@@ -640,7 +646,7 @@ public partial class MainWindow : Window
         {
             var oldImg = vm.Model.Image;
             if (dlg.NewImage.Length == 0) vm.Model.Image = "";
-            else { try { vm.Model.Image = Avatars.Save(vm.Model.Id, dlg.NewImage); } catch { MsgBox.Info(this, "Bild nicht geladen", "Die Datei konnte nicht als Bild gelesen werden."); } }
+            else { try { vm.Model.Image = Avatars.Adopt(vm.Model.Id, dlg.NewImage); } catch { MsgBox.Info(this, "Bild nicht geladen", "Die Datei konnte nicht als Bild gelesen werden."); } }
             if (vm.Model.Image != oldImg) Avatars.Delete(oldImg);
         }
         vm.Changed(); Store.Save(cfg);

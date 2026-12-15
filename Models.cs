@@ -479,11 +479,26 @@ public static class Avatars
         return rtb;
     }
 
+    /// <summary>Bild für den Editor: Ränder abgeschnitten, quadratisch, bis 1024 px.</summary>
+    public static System.Windows.Media.Imaging.BitmapSource Prepare(string path) => Fit(Load(path, 2048), 1024);
+    public static System.Windows.Media.Imaging.BitmapSource LoadRaw(string path) => Load(path, 1024);
+
+    /// <summary>Übernimmt eine fertig zugeschnittene PNG-Datei in den App-Ordner.</summary>
+    public static string Adopt(string accountId, string readyPng)
+    {
+        Directory.CreateDirectory(Dir);
+        var dest = Path.Combine(Dir, accountId + "-" + DateTime.Now.Ticks + "-z.png");
+        File.Copy(readyPng, dest, true);
+        try { File.Delete(readyPng); } catch { }
+        return dest;
+    }
+
     public static Brush Brush(string path)
     {
         try
         {
-            var b = new ImageBrush(Fit(Load(path, 1024), 256)) { Stretch = Stretch.Uniform };
+            var src = Load(path, 1024);
+            var b = new ImageBrush(path.EndsWith("-z.png", StringComparison.OrdinalIgnoreCase) ? src : Fit(src, 256)) { Stretch = Stretch.Uniform };
             RenderOptions.SetBitmapScalingMode(b, BitmapScalingMode.HighQuality);
             b.Freeze(); return b;
         }
