@@ -8,6 +8,7 @@
     <RootNamespace>ClaudeCodeGraphicalCLI</RootNamespace>
     <AssemblyName>ClaudeCodeGraphicalCLI</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <Product>Claude Code Graphical CLI</Product>
     <Company>kotsch.tech</Company>
     <Authors>kotsch.tech</Authors>
