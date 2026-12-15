@@ -170,6 +170,6 @@ Download the single-file `.exe` from [Releases](https://github.com/arthurkotsch/
 
 <div align="center">
 
-Gebaut von **[Kotsch.Tech](https://kotsch.tech)** · [Instagram](https://www.instagram.com/kotsch.tech/) · [LinkedIn](https://www.linkedin.com/company/146884207/) · [App Store](https://apps.apple.com/de/developer/arthur-hardy-kotsch/id1883672516)
+Lizenz: [MIT](LICENSE) · Gebaut von **[Kotsch.Tech](https://kotsch.tech)** · [Instagram](https://www.instagram.com/kotsch.tech/) · [LinkedIn](https://www.linkedin.com/company/146884207/) · [App Store](https://apps.apple.com/de/developer/arthur-hardy-kotsch/id1883672516)
 
 </div>
