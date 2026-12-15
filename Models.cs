@@ -47,6 +47,8 @@ public class AppConfig
     public int TermFont { get; set; } = 14;
     /// <summary>Beim Start zuerst die Nutzungsseite zeigen.</summary>
     public bool StartOnUsage { get; set; } = false;
+    /// <summary>Kompakte Kontokarten (ohne Verbrauchszeilen).</summary>
+    public bool Compact { get; set; } = false;
 }
 
 public static class Palette
@@ -398,7 +400,8 @@ public class AccountVM : INotifyPropertyChanged
     public Visibility PctVis => Visibility.Collapsed;
     public Visibility UsageOnlyVis => Visibility.Collapsed;
     public Visibility NoteVis => string.IsNullOrEmpty(Note) ? Visibility.Collapsed : Visibility.Visible;
-    public Visibility UsageVis => string.IsNullOrEmpty(UsageText) ? Visibility.Collapsed : Visibility.Visible;
+    public static bool Compact;
+    public Visibility UsageVis => Compact || string.IsNullOrEmpty(UsageText) ? Visibility.Collapsed : Visibility.Visible;
     public Brush StatusBrush => Palette.Ui(LoggedIn ? "#7FD39B" : "#E0A458");
 
     public void SetStatus(bool loggedIn, string email)

@@ -1,41 +1,135 @@
 <Window x:Class="ClaudeCodeGraphicalCLI.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Einstellungen" Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"
+        Title="Einstellungen" Width="640" Height="780" MinHeight="520" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="Cascadia Mono, Consolas, Segoe UI" WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="26">
-    <TextBlock Text="Einstellungen" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
+  <Window.Resources>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="20,16,20,18"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+    <Style x:Key="Head" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource C_FAF9F5}"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource DimBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+    <Style x:Key="Sub" TargetType="TextBlock" BasedOn="{StaticResource Label}">
+      <Setter Property="Margin" Value="0,16,0,8"/>
+    </Style>
+  </Window.Resources>
 
-    <TextBlock Text="CLAUDE-PROGRAMM" Style="{StaticResource Label}" Margin="2,20,0,6"/>
-    <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <TextBox x:Name="txtExe" IsReadOnly="True"/>
-      <Button Grid.Column="2" Style="{StaticResource Btn}" Content="Ändern …" Click="BrowseExe_Click"/>
-    </Grid>
-    <TextBlock x:Name="tExeState" FontSize="12" Margin="2,6,0,0"/>
-
-    <TextBlock Text="TERMINAL" Style="{StaticResource Label}" Margin="2,20,0,8"/>
-    <WrapPanel>
-      <RadioButton x:Name="rbEmbed" GroupName="t" Style="{StaticResource Chip}" Content="In der App (eingebettet)" Click="Term_Click"/>
-      <RadioButton x:Name="rbWt" GroupName="t" Style="{StaticResource Chip}" Content="Windows Terminal (extern)" Click="Term_Click"/>
-      <RadioButton x:Name="rbPs" GroupName="t" Style="{StaticResource Chip}" Content="PowerShell-Fenster" Click="Term_Click"/>
-    </WrapPanel>
-
-    <TextBlock Text="DATEN" Style="{StaticResource Label}" Margin="2,14,0,6"/>
-    <Button Style="{StaticResource Btn}" Content="Programmordner mit Einstellungen öffnen" HorizontalAlignment="Left" Click="OpenData_Click"/>
-
-    <Border Background="{DynamicResource C_161514}" CornerRadius="6" Padding="16" Margin="0,22,0,0">
+  <DockPanel Margin="26,22,26,20">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+      <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" Content="Fertig" Padding="26,9" FontSize="13" IsDefault="True" Click="Done_Click"/>
       <StackPanel>
-        <TextBlock Text="Claude Code Graphical CLI  ·  Version 1.0" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
-        <TextBlock Foreground="{DynamicResource DimBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
-                   Text="Eine grafische Oberfläche für die installierte Claude-Code-CLI mit mehreren Konten. Inoffizielles Werkzeug von kotsch.tech, nicht von Anthropic."/>
-        <TextBlock x:Name="lnk" Text="kotsch.tech" Foreground="{DynamicResource AccentBrush}" Cursor="Hand" Margin="0,8,0,0"
-                   MouseLeftButtonUp="Site_Click"/>
+        <TextBlock Text="Einstellungen" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
+        <TextBlock Text="Änderungen gelten sofort und werden gespeichert." Style="{StaticResource Hint}"/>
       </StackPanel>
-    </Border>
+    </DockPanel>
 
-    <Button Style="{StaticResource BtnPrimary}" Content="Fertig" Padding="26,9" FontSize="13" HorizontalAlignment="Right"
-            Margin="0,22,0,0" IsDefault="True" Click="Done_Click"/>
-  </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,4,0">
+
+        <!-- Design -->
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Design" Style="{StaticResource Head}"/>
+            <TextBlock Text="Das eingebettete Terminal bleibt immer dunkel, damit Claudes Farben lesbar bleiben." Style="{StaticResource Hint}"/>
+            <WrapPanel Margin="0,14,0,0">
+              <RadioButton x:Name="thDark" GroupName="th" Tag="dark" Style="{StaticResource Chip}" Content="☾  Dunkel" Click="Theme_Click"/>
+              <RadioButton x:Name="thLight" GroupName="th" Tag="light" Style="{StaticResource Chip}" Content="☀  Hell" Click="Theme_Click"/>
+              <RadioButton x:Name="thSys" GroupName="th" Tag="system" Style="{StaticResource Chip}" Content="◐  Wie Windows" Click="Theme_Click"/>
+            </WrapPanel>
+            <TextBlock Text="KONTOKARTEN" Style="{StaticResource Sub}"/>
+            <WrapPanel>
+              <RadioButton GroupName="cd" Tag="full" Style="{StaticResource Chip}" Content="Ausführlich" Click="Density_Click"/>
+              <RadioButton GroupName="cd" Tag="compact" Style="{StaticResource Chip}" Content="Kompakt (nur Limits)" Click="Density_Click"/>
+            </WrapPanel>
+            <CheckBox x:Name="chkUsage" Content="Beim Start die Nutzungsseite zeigen" Margin="0,6,0,0" Click="Opt_Click"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Terminal -->
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Terminal" Style="{StaticResource Head}"/>
+            <TextBlock Text="WO LÄUFT CLAUDE" Style="{StaticResource Sub}"/>
+            <WrapPanel>
+              <RadioButton x:Name="rbEmbed" GroupName="t" Style="{StaticResource Chip}" Content="In der App (eingebettet)" Click="Term_Click"/>
+              <RadioButton x:Name="rbWt" GroupName="t" Style="{StaticResource Chip}" Content="Windows Terminal" Click="Term_Click"/>
+              <RadioButton x:Name="rbPs" GroupName="t" Style="{StaticResource Chip}" Content="PowerShell-Fenster" Click="Term_Click"/>
+            </WrapPanel>
+            <TextBlock Text="SCHRIFTGRÖSSE IM EINGEBETTETEN TERMINAL" Style="{StaticResource Sub}"/>
+            <WrapPanel>
+              <RadioButton GroupName="fs" Tag="12" Style="{StaticResource Chip}" Content="Klein  12" Click="Font_Click"/>
+              <RadioButton GroupName="fs" Tag="14" Style="{StaticResource Chip}" Content="Normal  14" Click="Font_Click"/>
+              <RadioButton GroupName="fs" Tag="16" Style="{StaticResource Chip}" Content="Groß  16" Click="Font_Click"/>
+              <RadioButton GroupName="fs" Tag="18" Style="{StaticResource Chip}" Content="Sehr groß  18" Click="Font_Click"/>
+            </WrapPanel>
+            <TextBlock Text="Im Terminal selbst kannst du mit A− und A+ jederzeit feiner anpassen." Style="{StaticResource Hint}"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Limits -->
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Limits und Kosten" Style="{StaticResource Head}"/>
+            <CheckBox x:Name="chkProbe" Content="Limits automatisch im Hintergrund aktualisieren" Margin="0,14,0,0" Click="Opt_Click"/>
+            <TextBlock Text="Die App startet dafür unsichtbar eine kurze Haiku-Sitzung, wenn für ein Konto kein Fenster offen ist. Jeder Abruf kostet eine winzige Anfrage." Style="{StaticResource Hint}"/>
+            <TextBlock Text="ABSTAND DER ABRUFE" Style="{StaticResource Sub}"/>
+            <WrapPanel x:Name="pnlProbe">
+              <RadioButton GroupName="pm" Tag="2" Style="{StaticResource Chip}" Content="2 Min." Click="Probe_Click"/>
+              <RadioButton GroupName="pm" Tag="5" Style="{StaticResource Chip}" Content="5 Min." Click="Probe_Click"/>
+              <RadioButton GroupName="pm" Tag="10" Style="{StaticResource Chip}" Content="10 Min." Click="Probe_Click"/>
+              <RadioButton GroupName="pm" Tag="30" Style="{StaticResource Chip}" Content="30 Min." Click="Probe_Click"/>
+            </WrapPanel>
+            <TextBlock Text="EURO-KURS FÜR DIE KOSTENSCHÄTZUNG" Style="{StaticResource Sub}"/>
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="1 $ =" VerticalAlignment="Center" Foreground="{DynamicResource SubBrush}" Margin="0,0,10,0"/>
+              <TextBox x:Name="txtRate" Width="90" LostFocus="Rate_Changed"/>
+              <TextBlock Text="€" VerticalAlignment="Center" Foreground="{DynamicResource SubBrush}" Margin="10,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Der Kurs wird nicht live abgefragt. Die Beträge sind eine Schätzung zu API-Listenpreisen, im Abo zahlst du den Festpreis." Style="{StaticResource Hint}"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Programm -->
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Programm und Daten" Style="{StaticResource Head}"/>
+            <TextBlock Text="CLAUDE-PROGRAMM" Style="{StaticResource Sub}"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBox x:Name="txtExe" IsReadOnly="True"/>
+              <Button Grid.Column="2" Style="{StaticResource Btn}" Content="Ändern …" Click="BrowseExe_Click"/>
+            </Grid>
+            <TextBlock x:Name="tExeState" FontSize="12" Margin="2,6,0,0"/>
+            <TextBlock Text="DATEN DER APP" Style="{StaticResource Sub}"/>
+            <Button Style="{StaticResource Btn}" Content="Ordner mit Konten und Einstellungen öffnen" HorizontalAlignment="Left" Click="OpenData_Click"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Über -->
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Claude Code Graphical CLI  ·  Version 1.0" FontWeight="SemiBold" Foreground="{DynamicResource C_FAF9F5}"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                       Text="Eine grafische Oberfläche für die installierte Claude-Code-CLI mit mehreren Konten. Inoffizielles Werkzeug von kotsch.tech, nicht von Anthropic."/>
+            <TextBlock x:Name="lnk" Text="kotsch.tech" Foreground="{DynamicResource AccentBrush}" Cursor="Hand" Margin="0,8,0,0"
+                       MouseLeftButtonUp="Site_Click"/>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
 </Window>

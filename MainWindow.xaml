@@ -102,7 +102,7 @@
                       <Border Grid.ColumnSpan="2" Background="{DynamicResource C_3A3836}" CornerRadius="2.5"/>
                       <Border Grid.Column="0" Background="{Binding Bar7}" CornerRadius="2.5"/>
                     </Grid>
-                    <TextBlock Text="{Binding UsageText}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,8,0,0" ToolTip="{Binding CostTip}"/>
+                    <TextBlock Text="{Binding UsageText}" Visibility="{Binding UsageVis}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,8,0,0" ToolTip="{Binding CostTip}"/>
                   </StackPanel>
                   <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding Note}" Visibility="{Binding NoteVis}" Foreground="{DynamicResource C_E0A458}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
                   <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding UsageText}" Visibility="{Binding UsageOnlyVis}" Foreground="{DynamicResource C_8C8A82}" FontSize="11" Margin="0,8,0,0"/>

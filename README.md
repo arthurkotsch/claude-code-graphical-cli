@@ -36,6 +36,19 @@ Claude Code Graphical CLI startet [Claude Code](https://code.claude.com) per Kli
 | **Start per Klick** | Sitzung (neu, fortsetzen, auswählen), Modell, Berechtigungen und weitere Argumente. Der fertige Befehl steht farbig darunter. |
 | **Eingebettetes Terminal** | ConPTY und xterm.js in WebView2, mehrere Sitzungen als Reiter. Alternativ Windows Terminal oder PowerShell. |
 | **Nutzung und Kosten** | Heute, 7 Tage, 30 Tage, gesamt. Diagramm der letzten 14 Tage, Modelle, Top-Projekte, Kosten in Dollar und Euro. |
+| **Dunkel, Hell oder wie Windows** | Das Design wechselt sofort, ohne Neustart. Das eingebettete Terminal bleibt dunkel. |
+| **Einstellbar** | Kompakte oder ausführliche Kontokarten, Schriftgröße im Terminal, Abstand der Limit-Abrufe (oder aus), Euro-Kurs, Start auf der Nutzungsseite. |
+| **Eigene Nachrichten abgehoben** | Im eingebetteten Terminal sind deine Eingaben farbig hinterlegt, damit du sie von Claudes Antworten unterscheidest. |
+
+<details>
+<summary><b>Hell-Modus und Einstellungen ansehen</b></summary>
+<br>
+<p align="center">
+  <img src="docs/img/light.png" alt="Startseite im Hell-Modus" width="640">
+  <img src="docs/img/settings.png" alt="Einstellungen mit Design, Terminal, Limits und Kosten" width="330">
+</p>
+
+</details>
 
 <details>
 <summary><b>Nutzungsseite ansehen</b></summary>

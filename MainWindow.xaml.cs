@@ -21,6 +21,26 @@ public partial class MainWindow : Window
     string scanText = "";
     TextBlock lblScan;
     bool suppress, scanning;
+    System.Windows.Threading.DispatcherTimer probeTimer;
+
+    /// <summary>Übernimmt Einstellungen, die sofort wirken sollen (Abruf-Takt, Euro-Kurs, Schriftgröße, Design).</summary>
+    void ApplyCfg()
+    {
+        Pricing.EurPerUsd = cfg.EurRate is > 0.1 and < 10 ? cfg.EurRate : 0.92;
+        if (probeTimer != null)
+        {
+            probeTimer.Interval = TimeSpan.FromMinutes(Math.Clamp(cfg.ProbeMinutes, 1, 120));
+            if (cfg.ProbeOn) probeTimer.Start(); else probeTimer.Stop();
+        }
+        foreach (var t in sessions) t.View.SetFontSize(cfg.TermFont);
+        Dwm.Refresh(this);
+        AccountVM.Compact = cfg.Compact;
+        foreach (var v in accs) { UpdateUsageText(v); v.Changed(); }
+        RebuildProjects(true);
+        UpdatePreview();
+        StyleChips();
+        if (pageUsage.Visibility == Visibility.Visible) BuildUsagePage();
+    }
 
     public MainWindow()
     {
@@ -32,15 +52,25 @@ public partial class MainWindow : Window
               tm.Tick += (_, _) => { tm.Stop(); var el = (FrameworkElement)d.Content; var r = new System.Windows.Media.Imaging.RenderTargetBitmap((int)d.ActualWidth, (int)d.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); r.Render(d);
                   var en = new System.Windows.Media.Imaging.PngBitmapEncoder(); en.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(r)); using (var fs = File.Create(Path.Combine(Path.GetTempPath(), "dialog.png"))) en.Save(fs); Application.Current.Shutdown(); };
               tm.Start(); }; }
+        { var sa = Environment.GetCommandLineArgs(); int sx = Array.IndexOf(sa, "--test-settings");
+          if (sx > 0 && sx + 1 < sa.Length) ContentRendered += (_, _) => { var d = new SettingsWindow(this, cfg); d.Show();
+              var tm = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+              tm.Tick += (_, _) => { tm.Stop(); var r = new System.Windows.Media.Imaging.RenderTargetBitmap((int)d.ActualWidth, (int)d.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); r.Render(d);
+                  var en = new System.Windows.Media.Imaging.PngBitmapEncoder(); en.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(r)); using (var fs = File.Create(sa[sx + 1])) en.Save(fs); Application.Current.Shutdown(); };
+              tm.Start(); }; }
         var limTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         limTimer.Tick += (_, _) => { foreach (var vm in accs.ToList()) ApplyLimits(vm); };
         limTimer.Start();
-        var probeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
+        probeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
         probeTimer.Tick += (_, _) => _ = ProbeLimits();
         probeTimer.Start();
         Loaded += async (_, _) => { await Task.Delay(5000); await ProbeLimits(); };
         Dwm.Dark(this);
         cfg = Store.Load();
+        Pricing.EurPerUsd = cfg.EurRate is > 0.1 and < 10 ? cfg.EurRate : 0.92;
+        AccountVM.Compact = cfg.Compact;
+        if (!cfg.ProbeOn) probeTimer.Stop(); else probeTimer.Interval = TimeSpan.FromMinutes(Math.Clamp(cfg.ProbeMinutes, 1, 120));
+        Theme.Changed += () => Dispatcher.Invoke(ApplyCfg);
         lstAcc.ItemsSource = accs;
         var projView = System.Windows.Data.CollectionViewSource.GetDefaultView(projs);
         projView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription("Group"));
@@ -70,7 +100,9 @@ public partial class MainWindow : Window
 
         var args = Environment.GetCommandLineArgs();
         int ti = Array.IndexOf(args, "--tab");
-        if (ti > 0 && ti + 1 < args.Length && args[ti + 1] == "usage") { tabUsage.IsChecked = true; Tab_Click(null, null); }
+        if ((ti > 0 && ti + 1 < args.Length && args[ti + 1] == "usage") || cfg.StartOnUsage) { tabUsage.IsChecked = true; Tab_Click(null, null); }
+        int thi = Array.IndexOf(args, "--theme");
+        if (thi > 0 && thi + 1 < args.Length) { cfg.Theme = args[thi + 1]; Theme.Apply(cfg.Theme); }
         int di = Array.IndexOf(args, "--demo");
         if (di > 0 && di + 1 < args.Length)
             Loaded += (_, _) => RunClaude(Cur ?? cfg.Accounts[0], AccountService.UserHome, args[di + 1], "Demo", "claude");
@@ -141,7 +173,7 @@ public partial class MainWindow : Window
     bool probing;
     async Task ProbeLimits()
     {
-        if (probing || cfg.Mode != "embed") return;
+        if (probing || !cfg.ProbeOn || cfg.Mode != "embed") return;
         var exe = AccountService.FindClaude(cfg.ClaudePath); if (exe == null) return;
         probing = true;
         try
@@ -314,7 +346,7 @@ public partial class MainWindow : Window
         if (env.Length > 0) il.Add(new System.Windows.Documents.Run(env) { Foreground = Palette.Ui("#6F6D66") });
         il.Add(new System.Windows.Documents.Run("claude") { Foreground = Palette.Ui("#FAF9F5"), FontWeight = FontWeights.SemiBold });
         foreach (var tok in BuildArgs().Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            il.Add(new System.Windows.Documents.Run(" " + tok) { Foreground = Palette.Brush(tok.StartsWith("-") ? "#E9A98F" : "#C2C0B6") });
+            il.Add(new System.Windows.Documents.Run(" " + tok) { Foreground = Palette.Ui(tok.StartsWith("-") ? "#E9A98F" : "#C2C0B6") });
     }
 
     string RequireClaude()
@@ -670,6 +702,7 @@ public partial class MainWindow : Window
     {
         new SettingsWindow(this, cfg).ShowDialog();
         Store.Save(cfg);
+        ApplyCfg();
     }
 
     void Site_Click(object s, MouseButtonEventArgs e) =>

@@ -66,6 +66,7 @@ public partial class MainWindow
         try
         {
             await t.View.StartAsync(Launcher.BuildCommandLine(exe, args), workDir, Launcher.BuildEnv(a, priv));
+            if (cfg.TermFont != 14) t.View.SetFontSize(cfg.TermFont);
         }
         catch (Exception ex)
         {

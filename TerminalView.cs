@@ -223,6 +223,13 @@ doFit();post({t:'ready',c:term.cols,r:term.rows});term.focus();
     public void FocusTerminal() { Post(new { cmd = "focus" }); wv.Focus(); }
     public void Refit() => Post(new { cmd = "fit" });
 
+    /// <summary>Setzt die Schriftgröße absolut (Einstellungen).</summary>
+    public void SetFontSize(int px)
+    {
+        fontSize = Math.Clamp(px, 10, 28);
+        Post(new { cmd = "font", v = fontSize });
+    }
+
     public void Close()
     {
         flush.Stop();
