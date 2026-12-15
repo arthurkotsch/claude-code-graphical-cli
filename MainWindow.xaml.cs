@@ -178,8 +178,8 @@ public partial class MainWindow : Window
     {
         if (sums.TryGetValue(v.Model.Id, out var s) && s.All.Msgs > 0)
         {
-            v.UsageText = $"heute {UsageService.Fmt(s.Today.Work)} · {Pricing.Short(s.Today.Cost)}\nWoche {UsageService.Fmt(s.Week.Work)} · {Pricing.Short(s.Week.Cost)}";
-            v.CostTip = $"Geschätzter Gegenwert zu API-Listenpreisen:\nheute {Pricing.Money(s.Today.Cost)}\nWoche {Pricing.Money(s.Week.Cost)}\nMonat {Pricing.Money(s.Month.Cost)}";
+            v.UsageText = $"heute {UsageService.Fmt(s.Today.Work)} · {Pricing.Short(s.Today.Cost)}\nWoche {UsageService.Fmt(s.Week.Work)} · {Pricing.Short(s.Week.Cost)}\ngesamt {UsageService.Fmt(s.All.Work)} · {Pricing.Short(s.All.Cost)}";
+            v.CostTip = $"Geschätzter Gegenwert zu API-Listenpreisen:\nheute {Pricing.Money(s.Today.Cost)}\nWoche {Pricing.Money(s.Week.Cost)}\nMonat {Pricing.Money(s.Month.Cost)}\ngesamt {Pricing.Money(s.All.Cost)}";
             v.HasPct = s.BestWeek > 0; v.Pct = s.WeekPct;
             v.PctTip = $"Letzte 7 Tage: {UsageService.Fmt(s.Week.Work)} Tokens = {s.WeekPct:0} % deiner stärksten Woche ({UsageService.Fmt(s.BestWeek)}).\nDie echten Abo-Limits zeigt „Limits anzeigen (/usage)“ im Reiter Nutzung.";
         }
