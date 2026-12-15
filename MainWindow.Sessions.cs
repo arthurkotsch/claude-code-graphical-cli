@@ -14,7 +14,7 @@ public class SessionTab
     public string Title, Kind, WorkDir, Args, Leaf;
     public bool Priv, Ended;
     public TerminalView View;
-    public Border Chip; public Ellipse Dot; public TextBlock Label;
+    public Border Chip; public Ellipse Dot; public TextBlock Label; public Button Close;
 }
 
 public partial class MainWindow
@@ -79,17 +79,21 @@ public partial class MainWindow
     Border BuildChip(SessionTab t)
     {
         t.Dot = new Ellipse { Width = 8, Height = 8, Fill = Palette.Ui("#7FD39B"), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        t.Label = T(t.Title, 12.5, "#D8D6CC"); t.Label.MaxWidth = 190;
-        var close = new Button { Content = "✕", Style = (Style)FindResource("IconBtn"), Width = 22, Height = 22, FontSize = 11, Margin = new Thickness(6, 0, -4, 0), ToolTip = "Sitzung schließen" };
-        close.Click += (_, _) => CloseSession(t);
+        t.Label = T(t.Title, 13, "#D8D6CC"); t.Label.MaxWidth = 200; t.Label.TextTrimming = TextTrimming.CharacterEllipsis;
+        t.Close = new Button { Content = "✕", Style = (Style)FindResource("IconBtn"), Width = 24, Height = 24, FontSize = 12, Margin = new Thickness(8, 0, -3, 0), ToolTip = "Sitzung schließen" };
+        t.Close.Click += (_, _) => CloseSession(t);
         var sp = new StackPanel { Orientation = Orientation.Horizontal };
-        sp.Children.Add(t.Dot); sp.Children.Add(t.Label); sp.Children.Add(close);
+        sp.Children.Add(t.Dot); sp.Children.Add(t.Label); sp.Children.Add(t.Close);
+        // Linker Streifen in der Kontofarbe: zeigt auf einen Blick, zu welchem Konto die Sitzung gehört.
         var b = new Border
         {
-            Background = Palette.Ui("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 5, 8, 5),
-            Margin = new Thickness(0, 0, 8, 7), Cursor = Cursors.Hand, Child = sp, ToolTip = t.Title
+            Background = Palette.Ui("#2D2C2A"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 6, 8, 6),
+            BorderThickness = new Thickness(4, 0, 0, 0), BorderBrush = Palette.Brush(t.Acc.Color),
+            Margin = new Thickness(0, 0, 8, 7), Cursor = Cursors.Hand, Child = sp, ToolTip = $"{t.Acc.Name} · {t.WorkDir}"
         };
         b.MouseLeftButtonUp += (_, _) => SelectSession(t);
+        b.MouseEnter += (_, _) => { if (t != curSess) b.Background = Palette.Ui("#3A3836"); };
+        b.MouseLeave += (_, _) => StyleChips();
         return b;
     }
 
@@ -100,6 +104,8 @@ public partial class MainWindow
             bool sel = s == curSess;
             s.Chip.Background = Palette.Ui(sel ? "#D97757" : "#2D2C2A");
             s.Label.Foreground = Palette.Ui(sel ? "#FFFFFF" : "#D8D6CC");
+            s.Label.FontWeight = sel ? FontWeights.SemiBold : FontWeights.Normal;
+            s.Close.Foreground = Palette.Ui(sel ? "#FFFFFF" : "#8C8A82");
         }
     }
 

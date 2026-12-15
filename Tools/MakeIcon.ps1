@@ -1,4 +1,4 @@
-# Erzeugt Assets\app.ico: pixeliges Orange-Maskottchen im Claude-Code-Stil + "2" daneben (eigene Nachzeichnung)
+# Erzeugt Assets\app.ico: pixeliges Orange-Maskottchen im Claude-Code-Stil (eigene Nachzeichnung)
 Add-Type -AssemblyName System.Drawing
 $out = Join-Path (Split-Path $PSScriptRoot) 'Assets\app.ico'
 # Pixelkarte (X = Koerper, E = Auge, . = leer)
