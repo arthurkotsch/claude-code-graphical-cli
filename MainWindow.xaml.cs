@@ -59,8 +59,20 @@ public partial class MainWindow : Window
               tm.Tick += (_, _) => { tm.Stop(); var r = new System.Windows.Media.Imaging.RenderTargetBitmap((int)d.ActualWidth, (int)d.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); r.Render(d);
                   var en = new System.Windows.Media.Imaging.PngBitmapEncoder(); en.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(r)); using (var fs = File.Create(sa[sx + 1])) en.Save(fs); Application.Current.Shutdown(); };
               tm.Start(); }; }
-        var limTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
-        limTimer.Tick += (_, _) => { foreach (var vm in accs.ToList()) ApplyLimits(vm); };
+        // Alle 2 s nur prüfen, ob eine Limit-Datei neu geschrieben wurde; dann sofort anzeigen. Zusätzlich alle 20 s (Countdown, Fenster-Ablauf).
+        var lastStamp = new Dictionary<string, DateTime>(); int lastFull = 0;
+        var limTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        limTimer.Tick += (_, _) =>
+        {
+            bool full = ++lastFull >= 10; if (full) lastFull = 0;
+            foreach (var vm in accs.ToList())
+            {
+                DateTime t = DateTime.MinValue;
+                try { var fp = LimitsService.FilePath(vm.Model.Id); if (File.Exists(fp)) t = File.GetLastWriteTimeUtc(fp); } catch { }
+                bool changed = !lastStamp.TryGetValue(vm.Model.Id, out var old) || old != t;
+                if (changed || full) { lastStamp[vm.Model.Id] = t; ApplyLimits(vm); }
+            }
+        };
         limTimer.Start();
         probeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
         probeTimer.Tick += (_, _) => _ = ProbeLimits();

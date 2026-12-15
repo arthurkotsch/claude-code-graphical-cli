@@ -65,7 +65,7 @@ $line = (@($name) + $parts | Where-Object { $_ }) -join '  ·  '
             File.WriteAllText(ScriptPath, Script, new UTF8Encoding(true));
             var ps = ScriptPath.Replace('\\', '/');
             var cmd = $"powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{ps}\"";
-            var json = JsonSerializer.Serialize(new { statusLine = new { type = "command", command = cmd } });
+            var json = JsonSerializer.Serialize(new { statusLine = new { type = "command", command = cmd, refreshInterval = 5 } });
             File.WriteAllText(SettingsPath, json);
         }
         catch { }
