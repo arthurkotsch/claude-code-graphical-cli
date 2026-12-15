@@ -14,7 +14,7 @@
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <!-- Ausschnitt: genau das, was später als Kontobild gespeichert wird -->
-      <Border x:Name="cropBox" Width="176" Height="176" CornerRadius="16" Background="#F2F0EA" ClipToBounds="True"
+      <Border x:Name="cropBox" Width="176" Height="176" CornerRadius="39" Background="#F2F0EA" ClipToBounds="True"
               Cursor="SizeAll" MouseWheel="Crop_Wheel" MouseLeftButtonDown="Crop_Down" MouseMove="Crop_Move" MouseLeftButtonUp="Crop_Up">
         <Grid>
           <Border x:Name="prevCircle" Background="#D97757"/>

@@ -47,7 +47,7 @@ public partial class AccountDialog : Window
         }
         txtName.TextChanged += (_, _) => ShowPreview();
         ShowPreview();
-        Loaded += (_, _) => { cropBox.Clip = new RectangleGeometry(new Rect(0, 0, cropBox.ActualWidth, cropBox.ActualHeight), 16, 16); txtName.Focus(); txtName.SelectAll(); };
+        Loaded += (_, _) => { cropBox.Clip = new RectangleGeometry(new Rect(0, 0, cropBox.ActualWidth, cropBox.ActualHeight), 39, 39); txtName.Focus(); txtName.SelectAll(); };
     }
 
     public void TestLoad(string path, double z) { edSrc = Avatars.Prepare(path); zoom = z; dirty = true; ShowPreview(); }

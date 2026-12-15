@@ -465,7 +465,7 @@ public static class Avatars
         if (x1 < x0 || y1 < y0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
         int cw = x1 - x0 + 1, ch = y1 - y0 + 1;
         var crop = new System.Windows.Media.Imaging.CroppedBitmap(conv, new Int32Rect(x0, y0, cw, ch));
-        double side = Math.Max(cw, ch) * 1.08;           // 4 % Rand rundum
+        double side = Math.Max(cw, ch) * 1.02;           // 4 % Rand rundum
         double scale = size / side;
         var dv = new DrawingVisual();
         RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
@@ -498,7 +498,7 @@ public static class Avatars
         try
         {
             var src = Load(path, 1024);
-            var b = new ImageBrush(path.EndsWith("-z.png", StringComparison.OrdinalIgnoreCase) ? src : Fit(src, 256)) { Stretch = Stretch.Uniform };
+            var b = new ImageBrush(path.EndsWith("-z.png", StringComparison.OrdinalIgnoreCase) ? src : Fit(src, 256)) { Stretch = Stretch.UniformToFill };
             RenderOptions.SetBitmapScalingMode(b, BitmapScalingMode.HighQuality);
             b.Freeze(); return b;
         }
