@@ -48,6 +48,7 @@ public partial class MainWindow : Window
         suppress = true;
         foreach (var a in cfg.Accounts)
         {
+            { var tia = Environment.GetCommandLineArgs(); int tk = Array.IndexOf(tia, "--test-image"); if (tk > 0 && tk + 1 < tia.Length && a.Name == "Mugler") a.Image = tia[tk + 1]; }
             accs.Add(new AccountVM(a));
             var cache = UsageService.LoadCache(a);
             if (cache.Files.Count > 0) { sums[a.Id] = UsageService.Summarize(cache); scanned[a.Id] = cache.Scanned; }

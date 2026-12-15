@@ -15,10 +15,10 @@ public partial class AccountDialog : Window
 
     void ShowPreview()
     {
-        prevCircle.Fill = Palette.Brush(AccColor);
+        prevCircle.Background = Palette.Brush(AccColor);
         prevLetter.Text = txtName.Text.Trim().Length > 0 ? txtName.Text.Trim()[..1].ToUpperInvariant() : "?";
         Brush b = string.IsNullOrEmpty(curImage) ? null : Avatars.Brush(curImage);
-        prevImg.Fill = b; prevImg.Visibility = b != null ? Visibility.Visible : Visibility.Collapsed;
+        prevImg.Fill = b; prevImgBox.Visibility = b != null ? Visibility.Visible : Visibility.Collapsed;
         prevLetter.Visibility = b != null ? Visibility.Collapsed : Visibility.Visible;
         bClearImg.IsEnabled = b != null;
     }

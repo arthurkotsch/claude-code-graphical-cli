@@ -55,13 +55,15 @@
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                  <Grid Width="38" Height="38" VerticalAlignment="Top">
-                    <Ellipse Fill="{Binding ColorBrush}"/>
-                    <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="Bold" Foreground="White" Visibility="{Binding LetterVis}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    <Ellipse Fill="{Binding ImgBrush}" Visibility="{Binding ImgVis}"/>
+                  <Grid Width="46" Height="46" VerticalAlignment="Top" HorizontalAlignment="Left">
+                    <Border CornerRadius="12" Background="{Binding ColorBrush}" Visibility="{Binding LetterVis}">
+                      <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border CornerRadius="12" Background="#F2F0EA" Padding="3" Visibility="{Binding ImgVis}" ClipToBounds="True">
+                      <Rectangle Fill="{Binding ImgBrush}" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="False"/>
+                    </Border>
                   </Grid>
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#FAF9F5" TextTrimming="CharacterEllipsis"/>

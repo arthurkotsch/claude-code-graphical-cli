@@ -434,29 +434,70 @@ public static class Avatars
 {
     static string Dir => Path.Combine(Store.AppDir, "avatars");
 
+    static System.Windows.Media.Imaging.BitmapSource Load(string path, int maxPx)
+    {
+        var bi = new System.Windows.Media.Imaging.BitmapImage();
+        bi.BeginInit(); bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        bi.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
+        bi.DecodePixelWidth = maxPx; bi.UriSource = new Uri(path); bi.EndInit(); bi.Freeze();
+        return bi;
+    }
+
+    /// <summary>Schneidet leere/weiße Ränder ab, macht das Bild quadratisch und skaliert es scharf auf size×size.</summary>
+    static System.Windows.Media.Imaging.BitmapSource Fit(System.Windows.Media.Imaging.BitmapSource src, int size)
+    {
+        var conv = new System.Windows.Media.Imaging.FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+        int w = conv.PixelWidth, h = conv.PixelHeight, stride = w * 4;
+        var px = new byte[stride * h]; conv.CopyPixels(px, stride, 0);
+        bool hasAlpha = false;
+        for (int i = 3; i < px.Length; i += 4) if (px[i] < 250) { hasAlpha = true; break; }
+        byte bb = px[0], bg = px[1], br = px[2];
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * stride + x * 4;
+                bool content = hasAlpha ? px[i + 3] > 24
+                    : Math.Abs(px[i] - bb) + Math.Abs(px[i + 1] - bg) + Math.Abs(px[i + 2] - br) > 48;
+                if (!content) continue;
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+        if (x1 < x0 || y1 < y0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+        int cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+        var crop = new System.Windows.Media.Imaging.CroppedBitmap(conv, new Int32Rect(x0, y0, cw, ch));
+        double side = Math.Max(cw, ch) * 1.08;           // 4 % Rand rundum
+        double scale = size / side;
+        var dv = new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.HighQuality);
+        using (var dc = dv.RenderOpen())
+        {
+            if (!hasAlpha) dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(br, bg, bb)), null, new Rect(0, 0, size, size));
+            dc.DrawImage(crop, new Rect((size - cw * scale) / 2, (size - ch * scale) / 2, cw * scale, ch * scale));
+        }
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv); rtb.Freeze();
+        return rtb;
+    }
+
     public static Brush Brush(string path)
     {
         try
         {
-            var bi = new System.Windows.Media.Imaging.BitmapImage();
-            bi.BeginInit(); bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            bi.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
-            bi.UriSource = new Uri(path); bi.EndInit(); bi.Freeze();
-            var b = new ImageBrush(bi) { Stretch = Stretch.UniformToFill }; b.Freeze(); return b;
+            var b = new ImageBrush(Fit(Load(path, 1024), 256)) { Stretch = Stretch.Uniform };
+            RenderOptions.SetBitmapScalingMode(b, BitmapScalingMode.HighQuality);
+            b.Freeze(); return b;
         }
         catch { return null; }
     }
 
-    /// <summary>Kopiert das gewählte Bild verkleinert (max. 256 px) als PNG in den App-Ordner.</summary>
+    /// <summary>Speichert das gewählte Bild zugeschnitten und scharf (512 px) als PNG im App-Ordner.</summary>
     public static string Save(string accountId, string source)
     {
         Directory.CreateDirectory(Dir);
-        var bi = new System.Windows.Media.Imaging.BitmapImage();
-        bi.BeginInit(); bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-        bi.DecodePixelWidth = 256; bi.UriSource = new Uri(source); bi.EndInit(); bi.Freeze();
+        var img = Fit(Load(source, 1024), 512);
         var dest = Path.Combine(Dir, accountId + "-" + DateTime.Now.Ticks + ".png");
         var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
-        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bi));
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(img));
         using (var fs = File.Create(dest)) enc.Save(fs);
         return dest;
     }

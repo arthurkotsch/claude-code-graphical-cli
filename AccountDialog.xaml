@@ -11,10 +11,12 @@
     <TextBlock Text="Zum Beispiel Arbeit, Privat oder Zweitkonto" FontSize="11.5" Foreground="{StaticResource DimBrush}" Margin="2,6,0,0"/>
     <TextBlock Text="BILD / LOGO" Style="{StaticResource Label}" Margin="2,18,0,8"/>
     <StackPanel Orientation="Horizontal">
-      <Grid Width="52" Height="52">
-        <Ellipse x:Name="prevCircle" Fill="#D97757"/>
-        <TextBlock x:Name="prevLetter" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        <Ellipse x:Name="prevImg" Visibility="Collapsed"/>
+      <Grid Width="60" Height="60">
+        <Border x:Name="prevCircle" CornerRadius="14" Background="#D97757"/>
+        <TextBlock x:Name="prevLetter" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Border x:Name="prevImgBox" CornerRadius="14" Background="#F2F0EA" Padding="5" Visibility="Collapsed">
+          <Rectangle x:Name="prevImg" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
       </Grid>
       <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal">
